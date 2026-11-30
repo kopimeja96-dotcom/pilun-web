@@ -195,3 +195,30 @@ details.lipat > .isi { padding: 14px; }
 .dok-baris a { font-weight: 600; }
 .kronologi { list-style: none; margin: 8px 0 0; padding: 0; }
 .kronologi li { padding: 3px 0; }
+
+/* Dashboard (Fitur 09) */
+.dash-alat { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--jarak); }
+.dash-alat label { flex: 0 0 auto; }
+.dash-alat select { width: auto; flex: 0 1 220px; }
+.dash-kisi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dash-kartu { border: 1px solid var(--garis); border-radius: var(--radius); padding: 12px 14px; background: var(--kartu); }
+.dash-nama { font-size: 13px; color: var(--redup); }
+.dash-angka { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.dash-ket { font-size: 12px; color: var(--redup); }
+.dash-baris-status { display: grid; grid-template-columns: 150px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--garis); }
+.dash-baris-status:first-of-type { border-top: 0; }
+.dash-bnama { font-size: 14px; }
+.dash-rel { display: block; height: 10px; background: #eef1f5; border-radius: 999px; overflow: hidden; }
+.dash-isi { display: block; height: 100%; background: var(--utama); border-radius: 999px; }
+.dash-bnilai { font-size: 13px; color: var(--redup); white-space: nowrap; }
+.dash-dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--jarak); }
+.dash-tertua { list-style: none; margin: 0; padding: 0; }
+.dash-tertua li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--garis); }
+.dash-tertua li:first-child { border-top: 0; }
+.dash-tertua a { font-weight: 600; }
+@media (max-width: 720px) {
+  .dash-kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-dua { grid-template-columns: 1fr; }
+  .dash-baris-status { grid-template-columns: 110px 1fr auto; }
+  .dash-baris-status .lencana { display: none; }
+}

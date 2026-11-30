@@ -66,6 +66,7 @@
     simpan: function (jalur, isi, rev) { return kirim('simpan', { jalur: jalur, isi: isi, rev: rev }); },
     segarkan: function () { return kirim('segarkan'); },
     baru: function (isi) { return kirim('perkara_baru', isi); },
+    dashboard: function (unit) { return kirim('dashboard', { unit: unit || '' }); },
     // pintu umum untuk panel kelola (kelola.js): panggil('kunci_ambil', {...})
     panggil: function (aksi, isi) { return kirim(aksi, isi); },
     setMode: function (m) { MODE = m; }
