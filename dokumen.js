@@ -65,13 +65,13 @@
       return;
     }
     buat.addEventListener('click', function () { buatDokumen(wadah, pilih, buat, hasil, opsi); });
-    isiJenis(wadah, pilih, buat);
+    isiJenis(wadah, pilih, buat, opsi);
   }
 
-  async function isiJenis(wadah, pilih, buat) {
+  async function isiJenis(wadah, pilih, buat, opsi) {
     if (!jenis) {
       pesan(wadah, 'Memuat jenis dokumen…');
-      var r = await api('dok_jenis', {});
+      var r = await api('dok_jenis', { p: (opsi && opsi.jalur) || '' });
       if (r.ok && r.data && r.data.baris) jenis = r.data.baris;
       else { pesan(wadah, 'Tidak bisa memuat jenis: ' + (r.pesan || r.kode), true); return; }
     }
@@ -87,6 +87,25 @@
       pilih.appendChild(o);
     });
     pilih.disabled = false;
+    pilih.onchange = function () { tampilKunci(wadah, pilih, buat); };
+    tampilKunci(wadah, pilih, buat);
+  }
+
+  // Fitur 07: gerbang tahap & syarat dasar tampil sebelum Buat ditekan.
+  function tampilKunci(wadah, pilih, buat) {
+    var b = null;
+    (jenis || []).forEach(function (x) { if (x.id === pilih.value) b = x; });
+    if (!b) { buat.disabled = true; pesan(wadah, 'Pilih jenis lalu tekan Buat.'); return; }
+    if (b.terkunci) {
+      buat.disabled = true;
+      pesan(wadah, 'Belum bisa dibuat: ' + b.terkunci + '.', true);
+      return;
+    }
+    if (b.kurang && b.kurang.length) {
+      buat.disabled = true;
+      pesan(wadah, 'Perlu dokumen dasar dulu: ' + b.kurang.map(function (k) { return k.nama; }).join(', ') + '.', true);
+      return;
+    }
     buat.disabled = false;
     pesan(wadah, 'Pilih jenis lalu tekan Buat.');
   }
@@ -114,6 +133,9 @@
     if (d.blok) hasil.appendChild(el('div', 'redup', d.blok + ' blok {% %} belum diproses.'));
     var kartuDaftar = wadah.querySelector('.dok-daftar-kartu');
     if (kartuDaftar) muatDaftar(kartuDaftar, opsi);
+    // Gerbang bisa berubah sesudah dokumen terbuat: muat ulang jenis.
+    jenis = null;
+    isiJenis(wadah, pilih, tombol, opsi);
     if (typeof opsi.saatRev === 'function' && d.rev) {
       try { opsi.saatRev(d.rev); } catch (e) { /* abaikan */ }
     }
