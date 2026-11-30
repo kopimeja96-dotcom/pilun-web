@@ -147,6 +147,7 @@ details.lipat > .isi { padding: 14px; }
   .rinci { grid-template-columns: 1fr; gap: 0; }
   .rinci dt { padding-top: 8px; }
   .form-kisi { grid-template-columns: 1fr; }
+  .kelola-kisi { grid-template-columns: 1fr; }
   .bilah-simpan { margin: 12px -10px -10px; padding: 8px 10px; }
   .bilah-simpan .tbl { flex: 1; }
   .tabel thead { display: none; }
@@ -182,3 +183,8 @@ details.lipat > .isi { padding: 14px; }
 .isian input, .isian textarea, .isian select { width: 100%; padding: 8px 10px; border: 1px solid var(--garis); border-radius: 6px; background: #fff; font: inherit; }
 .isian input:focus, .isian textarea:focus, .isian select:focus { border-color: var(--utama); outline: 2px solid rgba(26, 86, 166, .35); }
 .isian input:disabled, .isian textarea:disabled { background: #f2f3f5; color: var(--redup); }
+
+/* Panel Kelola perkara (Fitur 05): kisi seksi, 2 kolom di desktop */
+.kelola-kisi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.kartu-k { border: 1px solid var(--garis); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
+.kartu-k > h3 { margin: 0 0 8px; font-size: 14px; }
