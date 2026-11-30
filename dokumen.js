@@ -1,0 +1,123 @@
+/* web/dokumen.js - panel "Buat dokumen" (M3). Dipanggil detail.js:
+   dokPasang(elemen, { jalur, bolehEdit, saatRev }) */
+(function () {
+  var jenis = null;      // daftar jenis, dimuat sekali
+  var opsiAktif = null;
+
+  function el(tag, kelas, teks) {
+    var e = document.createElement(tag);
+    if (kelas) e.className = kelas;
+    if (teks !== undefined) e.textContent = teks;
+    return e;
+  }
+  function api(aksi, param) {
+    if (!window.pilun || typeof window.pilun.panggil !== 'function') {
+      return Promise.resolve({ ok: false, kode: 'api_lama', pesan: 'api.js belum punya panggil()' });
+    }
+    try { return Promise.resolve(window.pilun.panggil(aksi, param || {})); }
+    catch (e) { return Promise.resolve({ ok: false, kode: 'jaringan', pesan: String(e && e.message || e) }); }
+  }
+
+  function pesan(wadah, teks, galat) {
+    var p = wadah.querySelector('.dok-pesan');
+    if (!p) return;
+    p.textContent = teks || '';
+    p.className = 'dok-pesan kecil' + (galat ? ' bahaya' : '');
+  }
+
+  function bikin(wadah, opsi) {
+    wadah.innerHTML = '';
+    var kartu = el('div', 'kartu');
+    kartu.appendChild(el('h2', '', 'Buat dokumen'));
+
+    var lab = el('label', 'isian');
+    lab.appendChild(el('span', '', 'Jenis dokumen'));
+    var pilih = el('select', 'isi');
+    pilih.appendChild(el('option', '', 'Memuat…'));
+    pilih.disabled = true;
+    lab.appendChild(pilih);
+    kartu.appendChild(lab);
+
+    var baris = el('div', 'baris-tbl');
+    var buat = el('button', 'tbl utama', 'Buat');
+    buat.type = 'button';
+    buat.disabled = true;
+    baris.appendChild(buat);
+    kartu.appendChild(baris);
+
+    kartu.appendChild(el('div', 'dok-pesan kecil', ''));
+    var hasil = el('div', 'dok-hasil kecil');
+    kartu.appendChild(hasil);
+
+    wadah.appendChild(kartu);
+
+    if (opsi && opsi.bolehEdit === false) {
+      pilih.disabled = true;
+      buat.disabled = true;
+      pesan(wadah, 'Anda hanya bisa membaca; pembuatan dokumen perlu izin edit.');
+      return;
+    }
+    buat.addEventListener('click', function () { buatDokumen(wadah, pilih, buat, hasil, opsi); });
+    isiJenis(wadah, pilih, buat);
+  }
+
+  async function isiJenis(wadah, pilih, buat) {
+    if (!jenis) {
+      pesan(wadah, 'Memuat jenis dokumen…');
+      var r = await api('dok_jenis', {});
+      if (r.ok && r.data && r.data.baris) jenis = r.data.baris;
+      else { pesan(wadah, 'Tidak bisa memuat jenis: ' + (r.pesan || r.kode), true); return; }
+    }
+    pilih.innerHTML = '';
+    if (!jenis.length) {
+      pilih.appendChild(el('option', '', '(tidak ada jenis dokumen)'));
+      pesan(wadah, 'Belum ada jenis dokumen di config/dokumen.json.', true);
+      return;
+    }
+    jenis.forEach(function (b) {
+      var o = el('option', '', b.nama + (b.bernomor ? ' — bernomor' : ''));
+      o.value = b.id;
+      pilih.appendChild(o);
+    });
+    pilih.disabled = false;
+    buat.disabled = false;
+    pesan(wadah, 'Pilih jenis lalu tekan Buat.');
+  }
+
+  async function buatDokumen(wadah, pilih, tombol, hasil, opsi) {
+    var jns = pilih.value;
+    if (!jns) return;
+    tombol.disabled = true;
+    pesan(wadah, 'Membuat dokumen…');
+    hasil.innerHTML = '';
+    var r = await api('dok_buat', { p: (opsi && opsi.jalur) || '', jenis: jns });
+    tombol.disabled = false;
+    if (!r.ok) { pesan(wadah, 'Gagal: ' + (r.pesan || r.kode), true); return; }
+
+    var d = r.data || {};
+    var nama = (d.berkas && d.berkas.nama) || 'dokumen.docx';
+    pesan(wadah, 'Dokumen dibuat.');
+    var a = el('a', '', 'Unduh ' + nama);
+    a.href = (d.berkas && d.berkas.url) || '#';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    hasil.appendChild(a);
+    if (d.surat && d.surat.nomor) hasil.appendChild(el('div', '', 'Nomor: ' + d.surat.nomor));
+    if (d.kosong && d.kosong.length) hasil.appendChild(el('div', 'redup', 'Isian kosong: ' + d.kosong.join(', ')));
+    if (d.blok) hasil.appendChild(el('div', 'redup', d.blok + ' blok {% %} belum diproses.'));
+    if (typeof opsi.saatRev === 'function' && d.rev) {
+      try { opsi.saatRev(d.rev); } catch (e) { /* abaikan */ }
+    }
+  }
+
+  /** Pintu masuk: pasang panel di elemen tertentu. */
+  function dokPasang(elemen, opsi) {
+    if (!elemen) return;
+    opsi = opsi || {};
+    opsiAktif = opsi;
+    bikin(elemen, opsi);
+  }
+
+  window.dokPasang = dokPasang;
+  window.pilunDokumen = { pasang: dokPasang, jenis: function () { return jenis; }, opsi: function () { return opsiAktif; } };
+})();

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detail Perkara - PILUN</title>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="kepala">
+  <a class="tbl polos" href="index.html" aria-label="Kembali ke daftar">&larr;</a>
+  <h1 id="judul">Detail perkara</h1>
+  <span class="saya" id="saya"></span>
+</header>
+<main class="wadah">
+  <div id="pita" class="pita galat" hidden></div>
+  <div id="ringkas" class="kartu" hidden></div>
+  <div id="aksi" class="baris-tbl" style="margin-bottom:12px" hidden>
+    <button class="tbl" id="tblMuat" type="button">Muat ulang</button>
+    <button class="tbl utama" id="tblEdit" type="button" hidden>Edit</button>
+  </div>
+  <div id="isi"></div>
+  <section id="dokumen"></section>
+</main>
+<script src="konfigurasi.js"></script>
+<script src="api.js"></script>
+<script src="kelola.js"></script>
+<script src="dokumen.js"></script>
+<script src="detail.js"></script>
+</body>
+</html>

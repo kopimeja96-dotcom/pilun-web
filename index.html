@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PILUN</title>
+<style>
+  :root{--utama:#13305a;--tautan:#2f55a4;--emas:#b8923f;--latar:#f3f5f9;--kartu:#fff;--garis:#e1e6ef;--tinta:#0f2140;--redup:#5d6b84}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--latar)}
+  header{background:var(--utama);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+  header b{font-family:Georgia,serif;font-weight:400;letter-spacing:.3em}
+  header .kanan{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px;opacity:.95}
+  main{max-width:920px;margin:0 auto;padding:16px}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;margin-bottom:12px}
+  button{font:inherit;height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--utama);color:#fff;cursor:pointer}
+  button:disabled{opacity:.6;cursor:progress}
+  a{color:var(--tautan)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--garis);font-size:13px;vertical-align:top}
+  th{color:var(--redup);font-weight:600;font-size:12px}
+  .pil{display:inline-block;padding:1px 8px;border-radius:999px;background:#eef2f9;color:var(--redup);font-size:11px}
+  .galat{color:#9b1c1c;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:10px;padding:8px 10px;margin:8px 0}
+  .sembunyi{display:none}
+</style>
+</head>
+<body>
+<header><b>PILUN</b><span id="sapa" style="font-size:13px;opacity:.85"></span>
+  <span class="kanan"><a id="tautan-keluar" href="#" class="sembunyi" style="color:#fff">Keluar</a></span>
+</header>
+<main>
+  <div id="galat" class="galat sembunyi"></div>
+
+  <div id="kartu-masuk" class="kartu">
+    <p style="margin-top:0">Masuk dengan akun Google yang sudah terdaftar di <code>personel.json</code>.</p>
+    <div id="tombol-google"></div>
+    <p style="color:var(--redup);font-size:12px;margin-bottom:0">Belum bisa masuk? Isi <code>web/konfigurasi.js</code> (API_URL &amp; CLIENT_ID) lalu buka lagi halaman ini.</p>
+  </div>
+
+  <div id="kartu-daftar" class="kartu sembunyi">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <strong>Daftar perkara</strong>
+      <button id="tombol-segarkan" style="margin-left:auto;background:#eef2f9;color:var(--utama)">Segarkan</button>
+    </div>
+    <table>
+      <thead><tr><th>Perkara</th><th>Status</th><th>Penyidik</th><th>Tgl LP</th></tr></thead>
+      <tbody id="isi-daftar"></tbody>
+    </table>
+    <p id="kosong" class="sembunyi" style="color:var(--redup)">Belum ada perkara untuk Anda.</p>
+  </div>
+</main>
+
+<script src="konfigurasi.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="api.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function tampilPesan(t) { var e = $('galat'); if (!t) { e.classList.add('sembunyi'); return; } e.textContent = t; e.classList.remove('sembunyi'); }
+  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); }
+
+  function baris(r) {
+    var tr = document.createElement('tr');
+    var td1 = document.createElement('td');
+    // tautan langsung ke halaman detail, supaya bisa dibuka di tab baru / dibagikan
+    var a = document.createElement('a');
+    a.href = 'detail.html?p=' + encodeURIComponent(r.path || '');
+    a.textContent = r.label || '(tanpa label)';
+    td1.appendChild(a);
+    var kecil = document.createElement('div');
+    kecil.style.cssText = 'color:var(--redup);font-size:12px';
+    kecil.textContent = r.pasal || '';
+    td1.appendChild(kecil);
+    tr.appendChild(td1);
+    ['status', 'penyidik_utama', 'tgl_lp'].forEach(function (k) {
+      var td = document.createElement('td'); td.textContent = r[k] || '-'; tr.appendChild(td);
+    });
+    return tr;
+  }
+
+  async function muat() {
+    var s = await pilun.saya();
+    if (!s.ok) { tampil(false); return; }
+    $('sapa').textContent = s.data.id + (s.data.unit ? ' · ' + s.data.unit : '');
+    var r = await pilun.daftar();
+    if (r.ok) {
+      var isi = $('isi-daftar'); isi.innerHTML = '';
+      r.data.baris.forEach(function (b) { isi.appendChild(baris(b)); });
+      $('kosong').classList.toggle('sembunyi', r.data.baris.length > 0);
+      tampil(true);
+    } else tampilPesan(r.pesan);
+  }
+
+
+  $('tombol-segarkan').onclick = async function () {
+    this.disabled = true;
+    var r = await pilun.segarkan();
+    this.disabled = false;
+    if (r.ok) muat(); else tampilPesan(r.pesan);
+  };
+  $('tautan-keluar').onclick = function (e) { e.preventDefault(); pilun.keluar(); location.reload(); };
+
+  function siapGoogle() {
+    if (!window.google || !google.accounts || !window.PILUN_KONFIG.CLIENT_ID || PILUN_KONFIG.CLIENT_ID.indexOf('XXXXX') === 0) return false;
+    google.accounts.id.initialize({
+      client_id: PILUN_KONFIG.CLIENT_ID,
+      callback: async function (res) {
+        tampilPesan('');
+        var r = await pilun.login(res.credential);
+        if (r.ok) muat(); else tampilPesan(r.pesan);
+      }
+    });
+    google.accounts.id.renderButton($('tombol-google'), { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'id' });
+    return true;
+  }
+
+  var coba = 0;
+  var timer = setInterval(function () {
+    if (siapGoogle()) { clearInterval(timer); muat(); }
+    else if (++coba > 40) { clearInterval(timer); muat(); }
+  }, 250);
+})();
+</script>
+</body>
+</html>
