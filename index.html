@@ -40,7 +40,8 @@
   <div id="kartu-daftar" class="kartu sembunyi">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       <strong>Daftar perkara</strong>
-      <button id="tombol-segarkan" style="margin-left:auto;background:#eef2f9;color:var(--utama)">Segarkan</button>
+      <button id="tombol-baru" class="sembunyi" style="margin-left:auto">+ Perkara baru</button>
+      <button id="tombol-segarkan" style="background:#eef2f9;color:var(--utama)">Segarkan</button>
     </div>
     <table>
       <thead><tr><th>Perkara</th><th>Status</th><th>Penyidik</th><th>Tgl LP</th></tr></thead>
@@ -48,11 +49,16 @@
     </table>
     <p id="kosong" class="sembunyi" style="color:var(--redup)">Belum ada perkara untuk Anda.</p>
   </div>
+
+  <div id="kartu-baru" class="kartu sembunyi">
+    <div id="baru"></div>
+  </div>
 </main>
 
 <script src="konfigurasi.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="api.js"></script>
+<script src="baru.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -78,10 +84,14 @@
     return tr;
   }
 
+  var sayaSekarang = null;
+
   async function muat() {
     var s = await pilun.saya();
     if (!s.ok) { tampil(false); return; }
+    sayaSekarang = s.data;
     $('sapa').textContent = s.data.id + (s.data.unit ? ' · ' + s.data.unit : '');
+    $('tombol-baru').classList.toggle('sembunyi', !s.data.boleh_buat);
     var r = await pilun.daftar();
     if (r.ok) {
       var isi = $('isi-daftar'); isi.innerHTML = '';
@@ -97,6 +107,11 @@
     var r = await pilun.segarkan();
     this.disabled = false;
     if (r.ok) muat(); else tampilPesan(r.pesan);
+  };
+  $('tombol-baru').onclick = function () {
+    $('kartu-baru').classList.remove('sembunyi');
+    if (window.baruPasang) window.baruPasang($('baru'), { saya: sayaSekarang || {} });
+    try { $('kartu-baru').scrollIntoView(); } catch (e) { /* jsdom: bukan browser sungguhan */ }
   };
   $('tautan-keluar').onclick = function (e) { e.preventDefault(); pilun.keluar(); location.reload(); };
 
