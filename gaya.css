@@ -183,6 +183,9 @@ details.lipat > .isi { padding: 14px; }
 .isian input, .isian textarea, .isian select { width: 100%; padding: 8px 10px; border: 1px solid var(--garis); border-radius: 6px; background: #fff; font: inherit; }
 .isian input:focus, .isian textarea:focus, .isian select:focus { border-color: var(--utama); outline: 2px solid rgba(26, 86, 166, .35); }
 .isian input:disabled, .isian textarea:disabled { background: #f2f3f5; color: var(--redup); }
+/* Panel isian (Fitur 10): isian yang belum diisi ditandai jelas. */
+.isian.isian-kosong > span { color: var(--awas); font-weight: 600; }
+.isian.isian-kosong input, .isian.isian-kosong textarea, .isian.isian-kosong select { border-color: #e8a33d; background: #fffdf5; }
 
 /* Panel Kelola perkara (Fitur 05): kisi seksi, 2 kolom di desktop */
 .kelola-kisi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }

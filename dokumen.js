@@ -1,13 +1,11 @@
-/* web/dokumen.js - panel "Buat dokumen" (M3). Dipanggil detail.js:
-   dokPasang(elemen, { jalur, bolehEdit, saatRev }) */
+/* web/dokumen.js - panel "Buat dokumen" (M3). Dipanggil detail.js: dokPasang(elemen, { jalur, bolehEdit, saatRev }) */
 (function () {
   var jenis = null;      // daftar jenis, dimuat sekali
   var opsiAktif = null;
 
   function el(tag, kelas, teks) {
     var e = document.createElement(tag);
-    if (kelas) e.className = kelas;
-    if (teks !== undefined) e.textContent = teks;
+    if (kelas) e.className = kelas; if (teks !== undefined) e.textContent = teks;
     return e;
   }
   function api(aksi, param) {
@@ -41,8 +39,7 @@
 
     var baris = el('div', 'baris-tbl');
     var buat = el('button', 'tbl utama', 'Buat');
-    buat.type = 'button';
-    buat.disabled = true;
+    buat.type = 'button'; buat.disabled = true;
     baris.appendChild(buat);
     kartu.appendChild(baris);
 
@@ -65,7 +62,9 @@
       pesan(wadah, 'Anda hanya bisa membaca; pembuatan dokumen perlu izin edit.');
       return;
     }
-    buat.addEventListener('click', function () { buatDokumen(wadah, pilih, buat, hasil, opsi); });
+    buat.addEventListener('click', function () {
+      if (window.pilunIsian && typeof window.pilunIsian.buka === 'function') bukaPanelIsian(wadah, pilih, buat, hasil, opsi);
+      else buatDokumen(wadah, pilih, buat, hasil, opsi); });
     isiJenis(wadah, pilih, buat, opsi);
   }
 
@@ -126,20 +125,8 @@
     pesan(wadah, 'Pilih jenis lalu tekan Buat.');
   }
 
-  async function buatDokumen(wadah, pilih, tombol, hasil, opsi) {
-    var jns = pilih.value;
-    if (!jns) return;
-    tombol.disabled = true;
-    pesan(wadah, 'Membuat dokumen…');
-    hasil.innerHTML = '';
-    var param = { p: (opsi && opsi.jalur) || '', jenis: jns };
-    var inpLabel = wadah.querySelector('.dok-label input');
-    if (inpLabel && inpLabel.value.trim()) param.label = inpLabel.value.trim();
-    var r = await api('dok_buat', param);
-    tombol.disabled = false;
-    if (!r.ok) { pesan(wadah, 'Gagal: ' + (r.pesan || r.kode), true); return; }
-
-    var d = r.data || {};
+  // Hasil pembuatan (dipakai jalur panel dan jalur langsung).
+  function tampilHasil(wadah, pilih, tombol, hasil, opsi, d) {
     var nama = (d.berkas && d.berkas.nama) || 'dokumen.docx';
     pesan(wadah, 'Dokumen dibuat.');
     var a = el('a', '', 'Unduh ' + nama);
@@ -156,9 +143,41 @@
     // Gerbang bisa berubah sesudah dokumen terbuat: muat ulang jenis.
     jenis = null;
     isiJenis(wadah, pilih, tombol, opsi);
-    if (typeof opsi.saatRev === 'function' && d.rev) {
-      try { opsi.saatRev(d.rev); } catch (e) { /* abaikan */ }
-    }
+    if (typeof opsi.saatRev === 'function' && d.rev) { try { opsi.saatRev(d.rev); } catch (e) { /* abaikan */ } }
+  }
+
+  // Jalur langsung (cadangan bila panel_isian.js belum termuat).
+  async function buatDokumen(wadah, pilih, tombol, hasil, opsi) {
+    var jns = pilih.value;
+    if (!jns) return;
+    tombol.disabled = true;
+    pesan(wadah, 'Membuat dokumen…');
+    hasil.innerHTML = '';
+    var param = { p: (opsi && opsi.jalur) || '', jenis: jns };
+    var inpLabel = wadah.querySelector('.dok-label input');
+    if (inpLabel && inpLabel.value.trim()) param.label = inpLabel.value.trim();
+    var r = await api('dok_buat', param);
+    tombol.disabled = false;
+    if (!r.ok) { pesan(wadah, 'Gagal: ' + (r.pesan || r.kode), true); return; }
+    tampilHasil(wadah, pilih, tombol, hasil, opsi, r.data || {});
+  }
+
+  // Jalur utama (Fitur 10): buka panel isian, lalu tampilkan hasil.
+  function bukaPanelIsian(wadah, pilih, tombol, hasil, opsi) {
+    var jns = pilih.value;
+    if (!jns) return;
+    var b = null;
+    (jenis || []).forEach(function (x) { if (x.id === jns) b = x; });
+    var inpLabel = wadah.querySelector('.dok-label input');
+    var label = (inpLabel && inpLabel.value.trim()) || '';
+    hasil.innerHTML = '';
+    window.pilunIsian.buka({
+      jalur: (opsi && opsi.jalur) || '', jenis: jns, nama: (b && b.nama) || jns, label: label,
+      saatSelesai: function (data) {
+        if (!data) return;
+        tampilHasil(wadah, pilih, tombol, hasil, opsi, data);
+      }
+    });
   }
 
   function barisDokumen(b) {
