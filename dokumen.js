@@ -37,6 +37,7 @@
     pilih.disabled = true;
     lab.appendChild(pilih);
     kartu.appendChild(lab);
+    kartu.appendChild(el('div', 'dok-label'));
 
     var baris = el('div', 'baris-tbl');
     var buat = el('button', 'tbl utama', 'Buat');
@@ -92,9 +93,24 @@
   }
 
   // Fitur 07: gerbang tahap & syarat dasar tampil sebelum Buat ditekan.
+  // Fitur 08: jenis berulang menampilkan isian label (+ info tanggal).
   function tampilKunci(wadah, pilih, buat) {
     var b = null;
     (jenis || []).forEach(function (x) { if (x.id === pilih.value) b = x; });
+    var wadahLabel = wadah.querySelector('.dok-label');
+    if (wadahLabel) {
+      wadahLabel.innerHTML = '';
+      if (b && b.berulang && b.label) {
+        var namaLabel = { saksi_nama: 'Nama saksi', pihak_nama: 'Nama pihak', tersangka_nama: 'Nama tersangka' }[b.label] || 'Label';
+        var lab = el('label', 'isian');
+        lab.appendChild(el('span', '', namaLabel + ' (boleh kosong)'));
+        var inp = el('input', 'isi');
+        inp.type = 'text'; inp.placeholder = namaLabel; inp.autocomplete = 'off';
+        lab.appendChild(inp);
+        wadahLabel.appendChild(lab);
+      }
+      if (b && b.nama_tanggal) wadahLabel.appendChild(el('div', 'kecil redup', 'Tanggal surat: hari ini.'));
+    }
     if (!b) { buat.disabled = true; pesan(wadah, 'Pilih jenis lalu tekan Buat.'); return; }
     if (b.terkunci) {
       buat.disabled = true;
@@ -116,7 +132,10 @@
     tombol.disabled = true;
     pesan(wadah, 'Membuat dokumen…');
     hasil.innerHTML = '';
-    var r = await api('dok_buat', { p: (opsi && opsi.jalur) || '', jenis: jns });
+    var param = { p: (opsi && opsi.jalur) || '', jenis: jns };
+    var inpLabel = wadah.querySelector('.dok-label input');
+    if (inpLabel && inpLabel.value.trim()) param.label = inpLabel.value.trim();
+    var r = await api('dok_buat', param);
     tombol.disabled = false;
     if (!r.ok) { pesan(wadah, 'Gagal: ' + (r.pesan || r.kode), true); return; }
 
@@ -129,6 +148,7 @@
     a.rel = 'noopener';
     hasil.appendChild(a);
     if (d.surat && d.surat.nomor) hasil.appendChild(el('div', '', 'Nomor: ' + d.surat.nomor));
+    if (d.agenda) hasil.appendChild(el('div', '', 'Salinan: ' + d.agenda.file + (d.agenda.nomor ? ' — Nomor: ' + d.agenda.nomor : '')));
     if (d.kosong && d.kosong.length) hasil.appendChild(el('div', 'redup', 'Isian kosong: ' + d.kosong.join(', ')));
     if (d.blok) hasil.appendChild(el('div', 'redup', d.blok + ' blok {% %} belum diproses.'));
     var kartuDaftar = wadah.querySelector('.dok-daftar-kartu');
