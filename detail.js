@@ -5,7 +5,7 @@
     'jk', 'pn', 'ba', 'sp', 'tsk', 'spdp', 'sp2hp',
     'stp', 'spgl'];
   var jalur = new URLSearchParams(location.search).get('p') || '';
-  var keadaan = { jalur: jalur, isi: null, rev: '', boleh_kelola: false, boleh_tunjuk: false };
+  var keadaan = { jalur: jalur, isi: null, rev: '', boleh_kelola: false, boleh_tunjuk: false, boleh_hapus: false };
 
   function $(id) { return document.getElementById(id); }
   function el(tag, kelas, teks) {
@@ -118,6 +118,7 @@
     keadaan.rev = d.rev || '';
     keadaan.boleh_kelola = !!d.boleh_kelola;
     keadaan.boleh_tunjuk = !!d.boleh_tunjuk;
+    keadaan.boleh_hapus = !!d.boleh_hapus;
     keadaan.label = ambil(keadaan.isi, 'nomor.lp') || '';
     izin = d.izin === 'edit' ? 'edit' : 'baca';
     pasangDokumen();
@@ -128,6 +129,9 @@
     // tombol Kelola perkara (Fitur 05): hanya bila modul panel ada dan berhak mengelola/menunjuk
     $('tblKelola').hidden = !(window.pilunPanelKelola && typeof window.pilunPanelKelola.buka === 'function' &&
       (keadaan.boleh_kelola || keadaan.boleh_tunjuk));
+    // tombol Arsipkan perkara (Fitur 11): hanya bila modul panel ada dan berhak mengarsipkan
+    $('tblArsip').hidden = !(window.pilunPanelArsip && typeof window.pilunPanelArsip.buka === 'function' &&
+      keadaan.boleh_hapus);
   }
 
 
@@ -158,6 +162,9 @@
     $('tblEdit').addEventListener('click', function () { window.pilunKelola.buka(keadaan); });
     $('tblKelola').addEventListener('click', function () {
       window.pilunPanelKelola.buka(keadaan, function (sudah) { if (sudah) muat(); });
+    });
+    $('tblArsip').addEventListener('click', function () {
+      window.pilunPanelArsip.buka(keadaan, function (sudah) { if (sudah) location.replace('arsip.html'); });
     });
     muat();
     tampilSaya();

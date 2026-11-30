@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arsip Perkara - PILUN</title>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="kepala">
+  <a class="tbl polos" href="index.html" aria-label="Kembali ke daftar">&larr;</a>
+  <h1>Arsip perkara</h1>
+  <span class="saya" id="saya"></span>
+</header>
+<main class="wadah">
+  <div id="arsip-pita" class="pita galat" hidden></div>
+  <div id="arsip"></div>
+  <p id="arsip-masuk" class="kosong" hidden>Anda belum masuk. <a href="index.html">Masuk lewat halaman daftar</a>.</p>
+</main>
+<script src="konfigurasi.js"></script>
+<script src="api.js"></script>
+<script src="arsip.js"></script>
+<script>
+(function () {
+  async function mulai() {
+    var s = await pilun.saya();
+    if (!s.ok) {
+      document.getElementById('arsip-masuk').hidden = false;
+      return;
+    }
+    var saya = s.data || {};
+    document.getElementById('saya').textContent = saya.id + (saya.unit ? ' · ' + saya.unit : '');
+    window.arsipPasang(document.getElementById('arsip'), {});
+  }
+  mulai();
+})();
+</script>
+</body>
+</html>

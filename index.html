@@ -26,7 +26,7 @@
 </head>
 <body>
 <header><b>PILUN</b><span id="sapa" style="font-size:13px;opacity:.85"></span>
-  <span class="kanan"><a id="tautan-dashboard" href="dashboard.html" class="sembunyi" style="color:#fff">Dashboard</a><a id="tautan-keluar" href="#" class="sembunyi" style="color:#fff">Keluar</a></span>
+  <span class="kanan"><a id="tautan-dashboard" href="dashboard.html" class="sembunyi" style="color:#fff">Dashboard</a><a id="tautan-arsip" href="arsip.html" class="sembunyi" style="color:#fff">Arsip</a><a id="tautan-keluar" href="#" class="sembunyi" style="color:#fff">Keluar</a></span>
 </header>
 <main>
   <div id="galat" class="galat sembunyi"></div>
@@ -63,7 +63,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   function tampilPesan(t) { var e = $('galat'); if (!t) { e.classList.add('sembunyi'); return; } e.textContent = t; e.classList.remove('sembunyi'); }
-  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); $('tautan-dashboard').classList.toggle('sembunyi', !t); }
+  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); $('tautan-dashboard').classList.toggle('sembunyi', !t); $('tautan-arsip').classList.toggle('sembunyi', !t); }
 
   function baris(r) {
     var tr = document.createElement('tr');
