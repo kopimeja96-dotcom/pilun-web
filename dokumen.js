@@ -51,6 +51,13 @@
 
     wadah.appendChild(kartu);
 
+    // Kartu "Dokumen terbuat" (Fitur 06): daftar .docx di folder perkara.
+    var kartuDaftar = el('div', 'kartu dok-daftar-kartu');
+    kartuDaftar.appendChild(el('h2', '', 'Dokumen terbuat'));
+    kartuDaftar.appendChild(el('div', 'dok-daftar kecil', 'Memuat…'));
+    wadah.appendChild(kartuDaftar);
+    muatDaftar(kartuDaftar, opsi);
+
     if (opsi && opsi.bolehEdit === false) {
       pilih.disabled = true;
       buat.disabled = true;
@@ -105,8 +112,65 @@
     if (d.surat && d.surat.nomor) hasil.appendChild(el('div', '', 'Nomor: ' + d.surat.nomor));
     if (d.kosong && d.kosong.length) hasil.appendChild(el('div', 'redup', 'Isian kosong: ' + d.kosong.join(', ')));
     if (d.blok) hasil.appendChild(el('div', 'redup', d.blok + ' blok {% %} belum diproses.'));
+    var kartuDaftar = wadah.querySelector('.dok-daftar-kartu');
+    if (kartuDaftar) muatDaftar(kartuDaftar, opsi);
     if (typeof opsi.saatRev === 'function' && d.rev) {
       try { opsi.saatRev(d.rev); } catch (e) { /* abaikan */ }
+    }
+  }
+
+  function barisDokumen(b) {
+    var w = el('div', 'dok-baris');
+    var a = el('a', '', b.nama || b.file);
+    a.href = b.url || '#';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    w.appendChild(a);
+    if (b.belum) {
+      w.appendChild(document.createTextNode(' '));
+      w.appendChild(el('span', 'lencana bahaya', 'belum bernomor'));
+    }
+    (b.kunci || []).forEach(function (k) {
+      w.appendChild(el('div', 'kecil redup', k.key + ': ' + (k.nilai || '(kosong)')));
+    });
+    if (b.diubah) w.appendChild(el('div', 'kecil redup', 'Diubah: ' + String(b.diubah).slice(0, 10)));
+    return w;
+  }
+
+  // Daftar dokumen yang sudah terbuat (Fitur 06): kelompok per tahap + kronologi.
+  async function muatDaftar(kartu, opsi) {
+    var wadah = kartu.querySelector('.dok-daftar');
+    if (!wadah) return;
+    wadah.textContent = 'Memuat…';
+    var r = await api('dok_daftar', { p: (opsi && opsi.jalur) || '' });
+    if (!r.ok) { wadah.textContent = 'Tidak bisa memuat daftar: ' + (r.pesan || r.kode); return; }
+    var d = r.data || {};
+    wadah.textContent = '';
+    var kelompok = d.kelompok || [];
+    if (!kelompok.length) {
+      wadah.appendChild(el('div', 'redup', 'Belum ada dokumen terbuat di perkara ini.'));
+    }
+    kelompok.forEach(function (k) {
+      var lipat = el('details', 'lipat');
+      if (k.buka) lipat.open = true;
+      lipat.appendChild(el('summary', '', k.tahap + ' (' + k.baris.length + ' dokumen' +
+        (k.belum ? ', ' + k.belum + ' belum bernomor' : '') + ')'));
+      var isi = el('div', 'isi');
+      (k.baris || []).forEach(function (b) { isi.appendChild(barisDokumen(b)); });
+      lipat.appendChild(isi);
+      wadah.appendChild(lipat);
+    });
+    var kro = d.kronologi || [];
+    if (kro.length) {
+      wadah.appendChild(el('h3', '', 'Kronologi'));
+      var ul = el('ul', 'kronologi');
+      kro.forEach(function (x) {
+        var li = el('li', x.kosong ? 'redup' : '');
+        li.appendChild(el('strong', '', x.label + ': '));
+        li.appendChild(document.createTextNode(x.teks));
+        ul.appendChild(li);
+      });
+      wadah.appendChild(ul);
     }
   }
 
