@@ -104,6 +104,8 @@
     if (!jalur) return galat('Alamat tidak memuat perkara. Buka dari halaman daftar.');
     if (!window.pilun) return galat('api.js belum termuat di halaman ini.');
     if (!localStorage.getItem('pilun_token')) return keLogin();
+    // Fitur 20 (I-9): path lama: dibuka sebagai kartu rincian data lama, bukan perkara.
+    if (jalur.indexOf('lama:') === 0) return muatLama();
     var w = $('isi');
     w.textContent = '';
     w.appendChild(el('div', 'muat', 'Memuat perkara...'));
@@ -134,6 +136,34 @@
       keadaan.boleh_hapus);
   }
 
+
+  // Fitur 20 (I-9): rincian baris lama (hanya-lihat + tandai selesai bila berhak).
+  async function muatLama() {
+    var w = $('isi');
+    w.textContent = '';
+    w.appendChild(el('div', 'muat', 'Memuat data lama...'));
+    var r = await window.pilun.panggil('data_lama_detail', { id: jalur.slice(5) });
+    if (!r.ok) {
+      if (r.kode === 'perlu_login') return keLogin();
+      w.textContent = '';
+      return galat((r.pesan || 'Gagal memuat data lama') + ' (' + r.kode + ')');
+    }
+    var d = r.data || {};
+    $('judul').textContent = d.lpm || 'Data lama';
+    document.title = (d.lpm || 'Data lama') + ' - PILUN';
+    $('ringkas').hidden = true;
+    $('aksi').hidden = true;
+    w.textContent = '';
+    if (!window.dataLama) return galat('data_lama.js belum termuat di halaman ini.');
+    w.appendChild(window.dataLama.kartuRincian(d, {
+      bolehTulis: !!d.boleh_tulis,
+      onSelesai: async function (kode) {
+        var r2 = await window.pilun.panggil('data_lama_selesai', { id: d.id, kode: kode });
+        if (!r2.ok) return galat((r2.pesan || 'Gagal menandai selesai') + ' (' + r2.kode + ')');
+        muatLama();
+      }
+    }));
+  }
 
   async function tampilSaya() {
     if (!window.pilun || !localStorage.getItem('pilun_token')) return;

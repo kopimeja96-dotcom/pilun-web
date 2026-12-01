@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola Data Lama - PILUN</title>
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="kepala">
+  <a class="tbl polos" href="index.html" aria-label="Kembali ke daftar">&larr;</a>
+  <h1>Kelola data lama (SELRA)</h1>
+  <span class="saya" id="saya"></span>
+</header>
+<main class="wadah">
+  <div id="data-lama-pita" class="pita galat" hidden></div>
+  <p class="selra-pra">Halaman ini hanya untuk pengelola. Data lama dibaca dari spreadsheet
+  sumber (.xlsx); sinkron menyimpan salinannya ke folder <code>data_lama/</code>
+  di Drive. Tandai selesai menulis kembali ke spreadsheet sumber.</p>
+  <section>
+    <h2>Unggah berkas baru</h2>
+    <form id="data-lama-unggah">
+      <label>Berkas .xlsx <input type="file" id="data-lama-berkas" accept=".xlsx" required></label>
+      <button class="tbl" type="submit">Unggah &amp; tampilkan ringkasan</button>
+    </form>
+    <div id="data-lama-ringkasan"></div>
+  </section>
+  <section id="data-lama"></section>
+  <p id="data-lama-masuk" class="kosong" hidden>Anda belum masuk. <a href="index.html">Masuk lewat halaman daftar</a>.</p>
+</main>
+<script src="konfigurasi.js"></script>
+<script src="api.js"></script>
+<script src="data_lama.js"></script>
+<script>
+(function () {
+  async function mulai() {
+    var s = await pilun.saya();
+    if (!s.ok) {
+      document.getElementById('data-lama-masuk').hidden = false;
+      return;
+    }
+    var saya = s.data || {};
+    document.getElementById('saya').textContent = saya.id + (saya.unit ? ' · ' + saya.unit : '');
+    window.dataLama.pasangHalaman(document.getElementById('data-lama'), { saya: saya });
+    var form = document.getElementById('data-lama-unggah');
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var f = document.getElementById('data-lama-berkas').files[0];
+      if (!f) return;
+      var baca = new FileReader();
+      baca.onload = function () {
+        var b64 = String(baca.result).split(',')[1] || '';
+        pilun.panggil('data_lama_unggah', { nama: f.name, isi: b64 }).then(function (r) {
+          var wadah = document.getElementById('data-lama-ringkasan');
+          wadah.innerHTML = '';
+          if (!r.ok) {
+            var p = document.createElement('p');
+            p.className = 'pita galat';
+            p.textContent = r.pesan || 'Gagal mengunggah.';
+            wadah.appendChild(p);
+            return;
+          }
+          return pilun.panggil('data_lama_ringkasan', { berkas: r.data.nama }).then(function (r2) {
+            if (!r2.ok) return;
+            var t = document.createElement('p');
+            t.textContent = r2.data.ringkas.map(function (u) {
+              return u.unit + ': ' + u.total + ' baris (' + u.baru + ' baru, ' + u.berubah + ' berubah, ' + u.hilang + ' hilang)';
+            }).join(' | ');
+            wadah.appendChild(t);
+            var simpan = document.createElement('button');
+            simpan.className = 'tbl';
+            simpan.type = 'button';
+            simpan.textContent = 'Simpan hasil sinkron';
+            simpan.onclick = function () {
+              pilun.panggil('data_lama_simpan', { berkas: r.data.nama }).then(function (r3) {
+                if (r3.ok) window.dataLama.pasangHalaman(document.getElementById('data-lama'), { saya: saya });
+              });
+            };
+            wadah.appendChild(simpan);
+          });
+        });
+      };
+      baca.readAsDataURL(f);
+    };
+  }
+  mulai();
+})();
+</script>
+</body>
+</html>

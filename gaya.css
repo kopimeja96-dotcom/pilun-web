@@ -234,3 +234,16 @@ input[type=search]:focus, select:focus { outline: 2px solid var(--utama); outlin
   .dash-baris-status { grid-template-columns: 110px 1fr auto; }
   .dash-baris-status .lencana { display: none; }
 }
+
+/* Data Lama SELRA (Fitur 20, I-14) — mengikuti pola .dash-* dan .tabel */
+.selra-kartu { border: 1px solid var(--garis); border-radius: var(--radius); padding: 12px 14px; background: var(--kartu); margin-bottom: var(--jarak); }
+.selra-judul, .selra-rincian h2 { font-size: 14px; margin: 0 0 8px; }
+.selra-isi { display: flex; gap: 10px; }
+.selra-item { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; border: 1px solid var(--garis); border-radius: var(--radius); padding: 10px 12px; color: var(--teks); }
+.selra-item:hover { text-decoration: none; border-color: var(--utama); }
+.selra-angka { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.selra-nama, .selra-pra, .selra-sudah td { font-size: 13px; color: var(--redup); }
+.selra-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--jarak); }
+.selra-form select { min-height: 38px; }
+.selra-ragam { margin: var(--jarak) 0; }
+@media (max-width: 720px) { .selra-isi { flex-direction: column; } }

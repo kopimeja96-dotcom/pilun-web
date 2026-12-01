@@ -89,7 +89,22 @@
     simpan: function (jalur, isi, rev) { return kirim('simpan', { jalur: jalur, isi: isi, rev: rev }); },
     segarkan: function () { return kirim('segarkan'); },
     baru: function (isi) { return kirim('perkara_baru', isi); },
-    dashboard: function (unit) { return kirim('dashboard', { unit: unit || '' }); },
+    dashboard: function (p) {
+      // string lama tetap berarti unit (kompatibel mundur); objek {unit, arsip_hitung} (Fitur 20/Q6).
+      if (typeof p === 'string' || p === undefined) return kirim('dashboard', { unit: p || '' });
+      return kirim('dashboard', p || {});
+    },
+    // Fitur 20: Data Lama SELRA (gas/DataLamaAksi.gs).
+    dataLamaDaftar: function (param) { return kirim('data_lama_daftar', param || {}); },
+    dataLamaDetail: function (id) { return kirim('data_lama_detail', { id: id }); },
+    dataLamaKeadaan: function (param) { return kirim('data_lama_keadaan', param || {}); },
+    dataLamaRingkasan: function (berkas) { return kirim('data_lama_ringkasan', { berkas: berkas }); },
+    dataLamaSimpan: function (berkas) { return kirim('data_lama_simpan', { berkas: berkas }); },
+    dataLamaPasang: function (isi) { return kirim('data_lama_pasang', isi || {}); },
+    dataLamaSelesai: function (id, kode) { return kirim('data_lama_selesai', { id: id, kode: kode }); },
+    dataLamaKembalikan: function () { return kirim('data_lama_kembalikan', {}); },
+    dataLamaUnggah: function (nama, isi) { return kirim('data_lama_unggah', { nama: nama, isi: isi }); },
+    dataLamaAmbil: function () { return kirim('data_lama_ambil', {}); },
     personelDaftar: function () { return kirim('personel_daftar'); },
     personelTambah: function (isi) { return kirim('personel_tambah', isi); },
     personelData: function (isi) { return kirim('personel_data', isi); },

@@ -5,7 +5,15 @@
 // Pembalikan #8: pj/berjalan bergerbang kanit=1 (setia pilun_kanit);
 // status/unit/tanpa_penyidik tetap tanpa gerbang (setia K173).
 (function () {
-  var SELESAI = ['tahap2', 'henti_lidik', 'sp3', 'rj'];
+  // Fitur 20: selesai mencakup status selesai arsip ('naik LP',
+  // 'selesai (jenis tidak tertulis)') — cermin gas/Dashboard.gs dashSelesai_.
+  var SELESAI = ['tahap2', 'henti_lidik', 'sp3', 'rj', 'naik LP', 'selesai (jenis tidak tertulis)'];
+
+  // Fitur 20: jenis SELRA — cermin gas/DataLamaAksi.gs dataLamaSelraJenis_.
+  function selraJenis(r) {
+    if (r.arsip) return 'lpm';
+    return /^LP(?![A-Z])/.test(String(r.label || '').trim().toUpperCase()) ? 'lp' : 'lpm';
+  }
 
   function rendah(x) { return String(x == null ? '' : x).toLowerCase(); }
 
@@ -53,6 +61,13 @@
     if (nilai(s, 'tanpa_penyidik') === '1') {
       hasil = hasil.filter(function (r) { return !r.penyidik_utama; });
     }
+    // Fitur 20 (I-8): saringan arsip & SELRA (cermin gas/Cari.gs saringDaftar_).
+    var arsip = nilai(s, 'arsip');
+    if (arsip === '0') hasil = hasil.filter(function (r) { return !r.arsip; });
+    if (arsip === '1') hasil = hasil.filter(function (r) { return !!r.arsip; });
+    if (nilai(s, 'selesai') === '1') hasil = hasil.filter(function (r) { return SELESAI.indexOf(r.status) >= 0; });
+    var selra = nilai(s, 'selra');
+    if (selra === 'lp' || selra === 'lpm') hasil = hasil.filter(function (r) { return selraJenis(r) === selra; });
     var q = nilai(s, 'q');
     if (q) hasil = hasil.filter(function (r) { return cocok(r, q, sebutan); });
     return hasil;
@@ -66,6 +81,12 @@
     if (kontrol.personel) s.personel = kontrol.personel.value || '';
     if (kontrol.berjalan) s.berjalan = kontrol.berjalan.checked ? '1' : '';
     if (kontrol.tanpaPenyidik) s.tanpa_penyidik = kontrol.tanpaPenyidik.checked ? '1' : '';
+    // Fitur 20: selesai/selra tidak punya kontrol formulir — dibaca sebagai
+    // string tetap dari URL (daftar.js), atau dari elemen bila ada.
+    if (typeof kontrol.selesai === 'string') s.selesai = kontrol.selesai;
+    else if (kontrol.selesai) s.selesai = kontrol.selesai.value || '';
+    if (typeof kontrol.selra === 'string') s.selra = kontrol.selra;
+    else if (kontrol.selra) s.selra = kontrol.selra.value || '';
     return s;
   }
 
@@ -77,6 +98,8 @@
     if (s.personel) daftar.push('personel: ' + s.personel);
     if (s.berjalan === '1') daftar.push('berjalan');
     if (s.tanpa_penyidik === '1') daftar.push('tanpa penyidik');
+    if (s.selesai === '1') daftar.push('selesai');
+    if (s.selra) daftar.push('selra: ' + s.selra);
     return daftar;
   }
 
@@ -152,6 +175,7 @@
     teksBaris: teksBaris,
     cocok: cocok,
     saring: saring,
+    selraJenis: selraJenis,
     bacaSaringan: bacaSaringan,
     pasang: pasang
   };

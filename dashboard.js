@@ -81,7 +81,7 @@
     return k;
   }
 
-  function gambar(wadah, data, unitTerpilih) {
+  function gambar(wadah, data, unitTerpilih, arsipNyala) {
     wadah.innerHTML = '';
     var j = data.jumlah || {};
     var total = jum(j.total);
@@ -103,6 +103,19 @@
     alat.appendChild(muat);
     var tautan = el('a', 'tbl', 'Lihat daftar perkara →'); tautan.href = 'index.html';
     alat.appendChild(tautan);
+    // Fitur 20 (Q6, seperti aplikasi lama): tombol "Arsip data lama" —
+    // arsip hanya ikut dihitung bila dinyalakan; pilihan tersimpan di perangkat.
+    var arsipBtn = el('button', 'tbl', '');
+    arsipBtn.type = 'button';
+    arsipBtn.setAttribute('role', 'switch');
+    arsipBtn.setAttribute('aria-checked', arsipNyala ? 'true' : 'false');
+    arsipBtn.textContent = 'Arsip data lama: ' + (arsipNyala ? 'ikut dihitung' : 'tidak dihitung');
+    arsipBtn.onclick = function () {
+      var nyala = !arsipNyala;
+      try { localStorage.setItem('pilun_arsip_hitung', nyala ? '1' : '0'); } catch (e) { /* abaikan */ }
+      window.dashPasang(wadah, { unit: pilih.value, arsip_hitung: nyala ? '1' : '0' });
+    };
+    alat.appendChild(arsipBtn);
     wadah.appendChild(alat);
 
     if (total === 0) wadah.appendChild(el('p', 'kosong', 'Belum ada perkara.'));
@@ -113,6 +126,11 @@
     kisi.appendChild(kartuRingkas('selesai', 'Selesai', j.selesai, 'tahap II, henti, SP3, RJ'));
     kisi.appendChild(kartuRingkas('masuk_bulan_ini', 'Masuk bulan ini', j.masuk_bulan_ini, 'laporan baru bulan berjalan'));
     wadah.appendChild(kisi);
+
+    // Fitur 20 (I-7): kartu SELRA dari angka backend (data.selra).
+    if (data.selra && window.dataLama && typeof window.dataLama.kartuSelra === 'function') {
+      wadah.appendChild(window.dataLama.kartuSelra(data.selra, 'index.html?'));
+    }
 
     var kStatus = el('section', 'kartu');
     kStatus.appendChild(el('h2', null, 'Perkara per status'));
@@ -139,13 +157,18 @@
     kUmur.appendChild(uKisi);
     wadah.appendChild(kUmur);
 
-    pilih.onchange = function () { window.dashPasang(wadah, { unit: pilih.value }); };
-    muat.onclick = function () { window.dashPasang(wadah, { unit: pilih.value }); };
+    pilih.onchange = function () { window.dashPasang(wadah, { unit: pilih.value, arsip_hitung: arsipNyala ? '1' : '0' }); };
+    muat.onclick = function () { window.dashPasang(wadah, { unit: pilih.value, arsip_hitung: arsipNyala ? '1' : '0' }); };
   }
 
   window.dashPasang = function (wadah, opts) {
     opts = opts || {};
     var unit = opts.unit || '';
+    // Fitur 20 (Q6): arsip_hitung dari opts, atau simpanan perangkat (default mati).
+    var arsipHitung = opts.arsip_hitung;
+    if (arsipHitung === undefined || arsipHitung === null) {
+      try { arsipHitung = (window.localStorage && localStorage.getItem('pilun_arsip_hitung')) || ''; } catch (e) { arsipHitung = ''; }
+    }
     var pita = document.getElementById('dash-pita');
     function tampilGalat(pesan) {
       if (pita) { pita.textContent = pesan; pita.hidden = false; return; }
@@ -155,10 +178,10 @@
     if (pita) pita.hidden = true;
     wadah.innerHTML = '';
     wadah.appendChild(el('div', 'muat', 'Memuat…'));
-    var janji = window.pilun.dashboard(unit);
+    var janji = window.pilun.dashboard({ unit: unit, arsip_hitung: arsipHitung || '' });
     Promise.resolve(janji).then(function (r) {
       if (!r || !r.ok) { wadah.innerHTML = ''; tampilGalat((r && r.pesan) || 'Gagal memuat dashboard.'); return; }
-      gambar(wadah, r.data || {}, unit);
+      gambar(wadah, r.data || {}, unit, String(arsipHitung) === '1');
     }).catch(function (e) {
       wadah.innerHTML = '';
       tampilGalat((e && e.message) || 'Gagal memuat dashboard.');

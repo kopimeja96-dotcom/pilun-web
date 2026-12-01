@@ -3,7 +3,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   function tampilPesan(t) { var e = $('galat'); if (!t) { e.classList.add('sembunyi'); return; } e.textContent = t; e.classList.remove('sembunyi'); }
-  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); $('tautan-dashboard').classList.toggle('sembunyi', !t); $('tautan-arsip').classList.toggle('sembunyi', !t); $('tautan-langganan').classList.toggle('sembunyi', !t); $('tautan-bebas').classList.toggle('sembunyi', !t); }
+  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); $('tautan-dashboard').classList.toggle('sembunyi', !t); $('tautan-arsip').classList.toggle('sembunyi', !t); $('tautan-langganan').classList.toggle('sembunyi', !t); $('tautan-bebas').classList.toggle('sembunyi', !t); $('tautan-data-lama').classList.toggle('sembunyi', !t); }
 
   function baris(r) {
     var tr = document.createElement('tr');
@@ -26,6 +26,7 @@
 
   var sayaSekarang = null;
   var cariPasang = null;
+  var kontrolCari = null; // kontrol saringan (untuk hapus saringan, incl. selesai/selra)
   var pjTetap = '';
   var kanitTetap = ''; // Pembalikan #8: konteks kanit dari URL, diteruskan ke muat_awal/daftar
 
@@ -34,7 +35,7 @@
   function paramDariUrl() {
     var u = new URLSearchParams(location.search);
     var p = {};
-    ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q', 'kanit'].forEach(function (k) {
+    ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q', 'kanit', 'selesai', 'selra'].forEach(function (k) {
       var v = u.get(k); if (v) p[k] = v;
     });
     return p;
@@ -42,7 +43,7 @@
   function perbaruiUrl(s) {
     try {
       var u = new URLSearchParams();
-      ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q', 'kanit'].forEach(function (k) {
+      ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q', 'kanit', 'selesai', 'selra'].forEach(function (k) {
         if (s[k]) u.set(k, s[k]);
       });
       history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u.toString() : ''));
@@ -57,7 +58,8 @@
     return ($('cari') && $('cari').value) || ($('saring-status') && $('saring-status').value) ||
       ($('saring-unit') && $('saring-unit').value) || ($('saring-personel') && $('saring-personel').value) ||
       ($('saring-berjalan') && $('saring-berjalan').checked) ||
-      ($('saring-tanpa-penyidik') && $('saring-tanpa-penyidik').checked) || pjTetap;
+      ($('saring-tanpa-penyidik') && $('saring-tanpa-penyidik').checked) || pjTetap ||
+      (kontrolCari && (kontrolCari.selesai || kontrolCari.selra));
   }
   function gambarDaftar(barisTampil) {
     var isi = $('isi-daftar'); isi.innerHTML = '';
@@ -122,6 +124,10 @@
     $('tombol-baru').classList.toggle('sembunyi', !r.data.saya.boleh_buat);
     $('tautan-personel').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     $('tautan-tindak-pidana').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
+    $('tautan-data-lama').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
+    // Fitur 20 (I-6): submenu Penyelesaian Perkara — judul mengikuti ?selesai=1.
+    var judulDaftar = $('judul-daftar');
+    if (judulDaftar) judulDaftar.textContent = awal.selesai === '1' ? 'Penyelesaian Perkara' : 'Daftar perkara';
     var daftar = r.data.baris || [];
     // Isi pemilih unit dari baris yang dimuat; pemilih personel dari aksi personel.
     var unitSel = $('saring-unit');
@@ -148,7 +154,10 @@
       var kontrol = { cari: $('cari'), status: $('saring-status'), unit: unitSel,
         personel: perSel, berjalan: $('saring-berjalan'),
         tanpaPenyidik: $('saring-tanpa-penyidik'),
-        hitung: $('hasil-hitung'), chip: $('saringan-aktif') };
+        hitung: $('hasil-hitung'), chip: $('saringan-aktif'),
+        // Fitur 20 (I-6/I-8): selesai/selra dari URL, tanpa kontrol formulir.
+        selesai: awal.selesai || '', selra: awal.selra || '' };
+      kontrolCari = kontrol;
       if (cariPasang) {
         cariPasang.muatUlang(daftar);
       } else {
@@ -177,6 +186,10 @@
     $('saring-tanpa-penyidik').checked = false;
     pjTetap = '';
     kanitTetap = '';
+    // Fitur 20: hapus juga saringan selesai/selra (submenu Penyelesaian Perkara).
+    if (kontrolCari) { kontrolCari.selesai = ''; kontrolCari.selra = ''; }
+    var judulDaftar = $('judul-daftar');
+    if (judulDaftar) judulDaftar.textContent = 'Daftar perkara';
     perbaruiUrl({});
     var r = await pilun.daftar({ personel: '' });
     if (r.ok) {
