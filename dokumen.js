@@ -65,6 +65,7 @@
     buat.addEventListener('click', function () {
       if (window.pilunIsian && typeof window.pilunIsian.buka === 'function') bukaPanelIsian(wadah, pilih, buat, hasil, opsi);
       else buatDokumen(wadah, pilih, buat, hasil, opsi); });
+    if (window.pilunNomor) { var catat = el('button', 'tbl', 'Catat nomor'); catat.type = 'button'; catat.addEventListener('click', function () { window.pilunNomor.buka({ mode: 'catat', jalur: (opsi && opsi.jalur) || '' }, function (ok) { if (ok) { jenis = null; isiJenis(wadah, pilih, buat, opsi); muatDaftar(kartuDaftar, opsi); } }); }); baris.appendChild(catat); }
     isiJenis(wadah, pilih, buat, opsi);
   }
 
@@ -180,7 +181,7 @@
     });
   }
 
-  function barisDokumen(b) {
+  function barisDokumen(b, jalur, muatUlang) {
     var w = el('div', 'dok-baris');
     var a = el('a', '', b.nama || b.file);
     a.href = b.url || '#';
@@ -194,6 +195,7 @@
     (b.kunci || []).forEach(function (k) {
       w.appendChild(el('div', 'kecil redup', k.key + ': ' + (k.nilai || '(kosong)')));
     });
+    if (window.pilunNomor && ((b.kunci || []).some(function (x) { return !x.nilai; }) || !b.dok)) w.appendChild(window.pilunNomor.tombolIsi(b, jalur, muatUlang));
     if (b.diubah) w.appendChild(el('div', 'kecil redup', 'Diubah: ' + String(b.diubah).slice(0, 10)));
     return w;
   }
@@ -217,7 +219,7 @@
       lipat.appendChild(el('summary', '', k.tahap + ' (' + k.baris.length + ' dokumen' +
         (k.belum ? ', ' + k.belum + ' belum bernomor' : '') + ')'));
       var isi = el('div', 'isi');
-      (k.baris || []).forEach(function (b) { isi.appendChild(barisDokumen(b)); });
+      (k.baris || []).forEach(function (b) { isi.appendChild(barisDokumen(b, (opsi && opsi.jalur) || '', function () { muatDaftar(kartu, opsi); })); });
       lipat.appendChild(isi);
       wadah.appendChild(lipat);
     });
