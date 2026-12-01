@@ -27,13 +27,14 @@
   var sayaSekarang = null;
   var cariPasang = null;
   var pjTetap = '';
+  var kanitTetap = ''; // Pembalikan #8: konteks kanit dari URL, diteruskan ke muat_awal/daftar
 
   // Fitur 14: saringan tinggal di URL (D9); dibaca saat muat, ditulis
   // ulang tiap kali saringan terstruktur berubah (tanpa reload halaman).
   function paramDariUrl() {
     var u = new URLSearchParams(location.search);
     var p = {};
-    ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q'].forEach(function (k) {
+    ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q', 'kanit'].forEach(function (k) {
       var v = u.get(k); if (v) p[k] = v;
     });
     return p;
@@ -41,7 +42,7 @@
   function perbaruiUrl(s) {
     try {
       var u = new URLSearchParams();
-      ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q'].forEach(function (k) {
+      ['status', 'unit', 'pj', 'personel', 'berjalan', 'tanpa_penyidik', 'q', 'kanit'].forEach(function (k) {
         if (s[k]) u.set(k, s[k]);
       });
       history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u.toString() : ''));
@@ -92,6 +93,7 @@
   async function muat() {
     var awal = paramDariUrl();
     pjTetap = awal.pj || '';
+    kanitTetap = awal.kanit || '';
     if (awal.personel === undefined) awal.personel = ''; // default efektif: semua dalam cakupan
     // S1-B: tampilkan ringkasan cache dulu (bila ada), lalu segarkan lewat SATU
     // panggilan muat_awal. Tanpa cache, tampilkan skeleton sambil menunggu.
@@ -152,6 +154,7 @@
         cariPasang = pilunCari.pasang(kontrol, daftar, gambarDaftar, async function (s2) {
           var p2 = {}; Object.keys(s2).forEach(function (k) { p2[k] = s2[k]; });
           if (pjTetap) p2.pj = pjTetap;
+          if (kanitTetap) p2.kanit = kanitTetap;
           perbaruiUrl(p2);
           var rr = await pilun.daftar(p2);
           return rr.ok ? (rr.data.baris || []) : [];
@@ -172,6 +175,7 @@
     $('saring-berjalan').checked = false;
     $('saring-tanpa-penyidik').checked = false;
     pjTetap = '';
+    kanitTetap = '';
     perbaruiUrl({});
     var r = await pilun.daftar({ personel: '' });
     if (r.ok) {

@@ -2,6 +2,8 @@
 // Porting gas/Cari.gs ke sisi klien dengan semantik yang sama
 // (multi-kata AND, tanpa huruf besar/kecil; saringan terstruktur cocok persis).
 // Dipakai index.html (daftar penuh) dan dashboard.html (daftar perhatian).
+// Pembalikan #8: pj/berjalan bergerbang kanit=1 (setia pilun_kanit);
+// status/unit/tanpa_penyidik tetap tanpa gerbang (setia K173).
 (function () {
   var SELESAI = ['tahap2', 'henti_lidik', 'sp3', 'rj'];
 
@@ -35,13 +37,19 @@
     if (unit) hasil = hasil.filter(function (r) { return String(r.unit || '') === unit; });
     var status = nilai(s, 'status');
     if (status) hasil = hasil.filter(function (r) { return String(r.status || '') === status; });
-    var pj = nilai(s, 'pj');
-    if (pj) hasil = hasil.filter(function (r) { return String(r.penyidik_utama || '') === pj; });
+    // Gerbang kanit (pembalikan #8, setia pilun_kanit.saring_daftar):
+    // pj dan berjalan hanya bila kanit tak-kosong. status/unit di atas
+    // tetap tanpa gerbang — setia K173 lama (daftar.html): tautan kartu
+    // dashboard utama menyaring di sisi klien tanpa kanit.
+    if (nilai(s, 'kanit')) {
+      var pj = nilai(s, 'pj');
+      if (pj) hasil = hasil.filter(function (r) { return String(r.penyidik_utama || '') === pj; });
+      if (nilai(s, 'berjalan') === '1') {
+        hasil = hasil.filter(function (r) { return SELESAI.indexOf(r.status) === -1; });
+      }
+    }
     var personel = nilai(s, 'personel');
     if (personel) hasil = hasil.filter(function (r) { return (r.anggota || []).indexOf(personel) !== -1; });
-    if (nilai(s, 'berjalan') === '1') {
-      hasil = hasil.filter(function (r) { return SELESAI.indexOf(r.status) === -1; });
-    }
     if (nilai(s, 'tanpa_penyidik') === '1') {
       hasil = hasil.filter(function (r) { return !r.penyidik_utama; });
     }
