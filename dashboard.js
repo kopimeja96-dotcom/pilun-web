@@ -1,7 +1,9 @@
 // web/dashboard.js - Fitur 09: halaman ringkasan perkara (aksi dashboard).
 // Dipasang dashboard.html lewat window.dashPasang(wadah, opts).
 // Data mengikuti gas/Dashboard.gs: jumlah, per_status (9 status alur),
-// per_unit, per_penyidik, umur_aktif, tertua (perkara aktif tertua).
+// per_unit, per_penyidik, umur_aktif.
+// (Pembalikan #37 / K174: panel "Perlu perhatian" dihapus seperti aplikasi
+// lama; balasan backend tidak lagi memuat `tertua`.)
 (function () {
   var STATUS_LABEL = {
     masuk: 'Belum disposisi', lidik: 'Lidik', sidik: 'Sidik',
@@ -136,56 +138,6 @@
     uKisi.appendChild(kartuRingkas('umurTanpa', 'Tanpa tanggal', u.tanpa_tanggal, 'tanggal LP tidak terbaca'));
     kUmur.appendChild(uKisi);
     wadah.appendChild(kUmur);
-
-    var kTertua = el('section', 'kartu');
-    kTertua.appendChild(el('h2', null, 'Perlu perhatian'));
-    var tertua = data.tertua || [];
-    if (!tertua.length) {
-      kTertua.appendChild(el('p', 'kosong', 'Tidak ada perkara aktif yang perlu perhatian.'));
-    } else {
-      // Fitur 14 (D8): kotak cari menyaring daftar perhatian di sisi klien
-      // (hanya 10 baris tertua yang diterima backend — bukan pencarian penuh).
-      var cariT = el('input');
-      cariT.id = 'dash-cari'; cariT.type = 'search';
-      cariT.placeholder = 'Cari di daftar ini';
-      cariT.setAttribute('aria-label', 'Cari perkara yang perlu perhatian');
-      kTertua.appendChild(cariT);
-      var ul = el('ul', 'dash-tertua');
-      tertua.forEach(function (r) {
-        var li = el('li');
-        var a = el('a', null, r.label || '(tanpa label)');
-        a.href = 'detail.html?p=' + encodeURIComponent(r.path || '');
-        li.appendChild(a);
-        li.appendChild(el('span', 'lencana', labelStatus(r.status)));
-        var ket = [];
-        if (r.penyidik_utama) ket.push(r.penyidik_utama);
-        if (r.umur !== undefined && r.umur !== null) ket.push(r.umur + ' hari');
-        if (r.tgl_lp) ket.push('LP ' + r.tgl_lp);
-        li.appendChild(el('span', 'redup kecil', ket.join(' · ')));
-        ul.appendChild(li);
-      });
-      kTertua.appendChild(ul);
-      var timerCari = null;
-      cariT.addEventListener('input', function () {
-        if (timerCari) clearTimeout(timerCari);
-        timerCari = setTimeout(function () {
-          var q = cariT.value || '';
-          var tampak = {};
-          if (window.pilunCari) {
-            window.pilunCari.saring(tertua, { q: q }).forEach(function (r) { tampak[r.path] = true; });
-          } else {
-            var kata = q.toLowerCase().split(/\s+/).filter(function (w) { return w; });
-            tertua.forEach(function (r) {
-              var teks = [r.label, r.status, r.penyidik_utama, r.tgl_lp].join(' ').toLowerCase();
-              if (kata.every(function (w) { return teks.indexOf(w) !== -1; })) tampak[r.path] = true;
-            });
-          }
-          var items = ul.querySelectorAll('li');
-          for (var i = 0; i < items.length; i++) items[i].hidden = !tampak[tertua[i].path];
-        }, 150);
-      });
-    }
-    wadah.appendChild(kTertua);
 
     pilih.onchange = function () { window.dashPasang(wadah, { unit: pilih.value }); };
     muat.onclick = function () { window.dashPasang(wadah, { unit: pilih.value }); };
