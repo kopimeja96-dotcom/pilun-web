@@ -188,13 +188,11 @@
     a.target = '_blank';
     a.rel = 'noopener';
     w.appendChild(a);
-    if (b.belum) {
-      w.appendChild(document.createTextNode(' '));
-      w.appendChild(el('span', 'lencana bahaya', 'belum bernomor'));
-    }
+    if (b.belum) { w.appendChild(document.createTextNode(' ')); w.appendChild(el('span', 'lencana bahaya', 'belum bernomor')); }
     (b.kunci || []).forEach(function (k) {
       w.appendChild(el('div', 'kecil redup', k.key + ': ' + (k.nilai || '(kosong)')));
     });
+    if (window.pilunBacaUlang) w.appendChild(window.pilunBacaUlang.tombolBaca(b, jalur, muatUlang));
     if (window.pilunNomor && ((b.kunci || []).some(function (x) { return !x.nilai; }) || !b.dok)) w.appendChild(window.pilunNomor.tombolIsi(b, jalur, muatUlang));
     if (b.diubah) w.appendChild(el('div', 'kecil redup', 'Diubah: ' + String(b.diubah).slice(0, 10)));
     return w;
