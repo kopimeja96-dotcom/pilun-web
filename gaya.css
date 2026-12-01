@@ -132,10 +132,7 @@ details.lipat > .isi { padding: 14px; }
 
 /* Memuat */
 .muat { display: flex; align-items: center; gap: 10px; padding: 24px; color: var(--redup); }
-.muat::before {
-  content: ""; width: 18px; height: 18px; border: 2px solid var(--garis);
-  border-top-color: var(--utama); border-radius: 50%; animation: putar .8s linear infinite;
-}
+.muat::before { content: ""; width: 18px; height: 18px; border: 2px solid var(--garis); border-top-color: var(--utama); border-radius: 50%; animation: putar .8s linear infinite; }
 @keyframes putar { to { transform: rotate(360deg); } }
 .kosong { padding: 28px; text-align: center; color: var(--redup); }
 
@@ -247,3 +244,6 @@ input[type=search]:focus, select:focus { outline: 2px solid var(--utama); outlin
 .selra-form select { min-height: 38px; }
 .selra-ragam { margin: var(--jarak) 0; }
 @media (max-width: 720px) { .selra-isi { flex-direction: column; } }
+/* Sinkron Spreadsheet (Fitur 21) */
+.sinkron-sel { font-family: ui-monospace, monospace; white-space: pre-line; }
+.sinkron-lencana { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: #e8edf5; color: var(--utama); white-space: nowrap; }

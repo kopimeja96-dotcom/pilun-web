@@ -3,7 +3,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   function tampilPesan(t) { var e = $('galat'); if (!t) { e.classList.add('sembunyi'); return; } e.textContent = t; e.classList.remove('sembunyi'); }
-  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); $('tautan-dashboard').classList.toggle('sembunyi', !t); $('tautan-arsip').classList.toggle('sembunyi', !t); $('tautan-langganan').classList.toggle('sembunyi', !t); $('tautan-bebas').classList.toggle('sembunyi', !t); $('tautan-data-lama').classList.toggle('sembunyi', !t); }
+  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); $('tautan-dashboard').classList.toggle('sembunyi', !t); $('tautan-arsip').classList.toggle('sembunyi', !t); $('tautan-langganan').classList.toggle('sembunyi', !t); $('tautan-bebas').classList.toggle('sembunyi', !t); $('tautan-data-lama').classList.toggle('sembunyi', !t); $('tautan-sinkron').classList.toggle('sembunyi', !t); }
 
   function baris(r) {
     var tr = document.createElement('tr');
@@ -125,6 +125,7 @@
     $('tautan-personel').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     $('tautan-tindak-pidana').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     $('tautan-data-lama').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
+    $('tautan-sinkron').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     // Fitur 20 (I-6): submenu Penyelesaian Perkara — judul mengikuti ?selesai=1.
     var judulDaftar = $('judul-daftar');
     if (judulDaftar) judulDaftar.textContent = awal.selesai === '1' ? 'Penyelesaian Perkara' : 'Daftar perkara';
