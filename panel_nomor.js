@@ -88,8 +88,8 @@
     var labNilai = el('label', 'isian');
     tambah(labNilai, el('span', '', 'Nomor'));
     var inp = el('input', '');
-    inp.type = 'text'; inp.name = 'nilai'; inp.required = true; inp.maxLength = 60;
-    inp.setAttribute('maxlength', '60');
+    inp.type = 'text'; inp.name = 'nilai'; inp.required = true;
+    if (k.mode === 'catat') { inp.maxLength = 60; inp.setAttribute('maxlength', '60'); } // BUGFIX-02b: batas 60 hanya jalur catat (setia /catat-nomor lama); mode isi bebas
     inp.setAttribute('aria-label', 'Nomor ' + k.key);
     inp.value = (k.kunci[0] && k.kunci[0].nilai) || '';
     inp.placeholder = 'contoh: B/12/XI/2026';
@@ -128,8 +128,10 @@
     var inp = k.panel.querySelector('input[name="nilai"]');
     var nilai = inp ? inp.value.trim() : '';
     if (!nilai) { status('Nomor tidak boleh kosong.', 'bahaya'); return; }
-    if (nilai.length > 60) { status('Nomor maksimal 60 karakter.', 'bahaya'); return; }
-    if (nilai.charAt(0) === '-') { status('Nomor tidak boleh diawali "-".', 'bahaya'); return; }
+    if (k.mode === 'catat') { // BUGFIX-02b: batas 60 / "-" hanya jalur catat (setia /catat-nomor lama); mode isi bebas
+      if (nilai.length > 60) { status('Nomor maksimal 60 karakter.', 'bahaya'); return; }
+      if (nilai.charAt(0) === '-') { status('Nomor tidak boleh diawali "-".', 'bahaya'); return; }
+    }
     var key = kunciTerpilih();
     k.sedang = true; status('Menyimpan…');
     var param = { p: k.jalur, key: key, nilai: nilai };
