@@ -143,7 +143,10 @@
       return;
     }
     var d = r.data || {};
-    if (d.diisi === 0) status('Nomor tersimpan, tetapi tidak ada posisi kosong yang terisi di berkas (mungkin nomor sudah diketik).', '');
+    if (d.diisi === 0) {
+      status('Nomor tersimpan, tetapi tidak ada posisi kosong yang terisi di berkas (mungkin nomor sudah diketik).', '');
+      return; // BUGFIX-02: panel tetap terbuka supaya peringatan terbaca
+    }
     tutup(true);
   }
 
