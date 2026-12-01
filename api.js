@@ -48,6 +48,8 @@
     }
     if (!hasil.ok && hasil.kode === 'perlu_login') {
       localStorage.removeItem('pilun_token');
+      // S1-B: sesi tak sah -> ringkasan daftar tersimpan tidak boleh bertahan.
+      if (window.pilunCacheDaftar) window.pilunCacheDaftar.hapusSemua();
     }
     return hasil;
   }
@@ -59,10 +61,16 @@
       if (r.ok) localStorage.setItem('pilun_token', r.data.token);
       return r;
     },
-    keluar: function () { localStorage.removeItem('pilun_token'); },
+    keluar: function () {
+      localStorage.removeItem('pilun_token');
+      // S1-B: keluar -> ringkasan daftar tersimpan di perangkat ini dihapus.
+      if (window.pilunCacheDaftar) window.pilunCacheDaftar.hapusSemua();
+    },
     saya: function () { return kirim('saya'); },
     // Fitur 14: param objek {personel, status, unit, pj, berjalan, tanpa_penyidik, q};
     // string lama tetap berarti personel (kompatibel mundur).
+    // S1-B: sesi + daftar dalam satu panggilan (ganti saya()+daftar() di halaman daftar).
+    muatAwal: function (param) { return kirim('muat_awal', param || {}); },
     daftar: function (param) {
       if (typeof param === 'string' || param === undefined) {
         return kirim('daftar', { personel: param === undefined ? '' : param });

@@ -8,9 +8,6 @@
   :root{--utama:#13305a;--tautan:#2f55a4;--emas:#b8923f;--latar:#f3f5f9;--kartu:#fff;--garis:#e1e6ef;--tinta:#0f2140;--redup:#5d6b84}
   *{box-sizing:border-box}
   body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--latar)}
-  header{background:var(--utama);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
-  header b{font-family:Georgia,serif;font-weight:400;letter-spacing:.3em}
-  header .kanan{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px;opacity:.95}
   main{max-width:920px;margin:0 auto;padding:16px}
   .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;margin-bottom:12px}
   button{font:inherit;height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--utama);color:#fff;cursor:pointer}
@@ -42,12 +39,30 @@
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="pilun-token.css">
+<link rel="stylesheet" href="pilun-latar.css">
+<link rel="stylesheet" href="pilun-kerangka.css">
+<link rel="stylesheet" href="pilun-gerak.css">
 </head>
 <body>
-<header><b>PILUN</b><span id="sapa" style="font-size:13px;opacity:.85"></span>
-  <span class="kanan"><a id="tautan-dashboard" href="dashboard.html" class="sembunyi" style="color:#fff">Dashboard</a><a id="tautan-arsip" href="arsip.html" class="sembunyi" style="color:#fff">Arsip</a><a id="tautan-personel" href="personel.html" class="sembunyi" style="color:#fff">Personel</a><a id="tautan-langganan" href="langganan.html" class="sembunyi" style="color:#fff">Langganan</a><a id="tautan-keluar" href="#" class="sembunyi" style="color:#fff">Keluar</a></span>
-</header>
-<main>
+<div class="bg" aria-hidden="true"></div>
+<div class="shell">
+<aside class="glass side k210-buka">
+  <div class="logo" title="PILUN — klik untuk membuka/menutup menu">
+    <div class="cube"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="g" d="M18 44 A42 42 0 0 1 102 44"/><path d="M26 44 A34 34 0 0 1 94 44"/><path d="M18 47 H102"/><path class="p" d="M28 96 V56 M44 96 V56 M60 96 V56 M76 96 V56 M92 96 V56"/><path d="M18 104 H102"/><path class="g" d="M24 113 H96"/></svg></div>
+    <div><b>PILUN</b><small>Pengelola Perkara</small></div>
+  </div>
+  <nav class="menu" aria-label="Menu utama">
+    <a href="index.html" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 8h4"/><path d="M10 12h4M10 16h4"/></svg></span><span class="lbl">Perkara</span></a>
+    <a id="tautan-dashboard" href="dashboard.html" class="sembunyi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/><path d="M3 20h18"/></svg></span><span class="lbl">Dashboard</span></a>
+    <a id="tautan-arsip" href="arsip.html" class="sembunyi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4z"/><path d="M3 5h18v4H3z"/><path d="M10 13h4"/></svg></span><span class="lbl">Arsip</span></a>
+    <a id="tautan-personel" href="personel.html" class="sembunyi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 4h5M18 2v4"/></svg></span><span class="lbl">Personel</span></a>
+    <a id="tautan-langganan" href="langganan.html" class="sembunyi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l8-7 9 9-8 8z"/><circle cx="8" cy="9" r="1.5"/></svg></span><span class="lbl">Langganan</span></a>
+    <button id="tombol-tema" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13A8 8 0 0 1 11 4 8 8 0 1 0 20 13z"/></svg></span><span class="lbl">Gelap</span></button>
+  </nav>
+  <div class="me"><span class="k212-bulat" id="avatar-inisial" aria-hidden="true">P</span><span class="k212-ket"><b id="sapa"></b><a id="tautan-keluar" href="#" class="sembunyi">Keluar</a></span></div>
+</aside>
+<main class="glass main">
   <div id="galat" class="galat sembunyi"></div>
 
   <div id="kartu-masuk" class="kartu">
@@ -95,12 +110,15 @@
     <div id="baru"></div>
   </div>
 </main>
+</div>
 
 <script src="konfigurasi.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="api.js"></script>
 <script src="cari.js"></script>
 <script src="baru.js"></script>
+<script src="cache_daftar.js"></script>
+<script src="tema.js"></script>
 <script src="daftar.js"></script>
 </body>
 </html>

@@ -1,0 +1,84 @@
+/* pilun-token.css — S1: token visual aplikasi lama (lapis K213 yang tampil di layar).
+   Sumber: sumber/static/pilun.css (§1 + K210/K213). Token dasar yang sudah ditimpa
+   K210/K213 TIDAK dibawa — satu lapis palet saja. Biru #2f7bf6 dipakai sebagai
+   aksen terang; warna utama tetap biru tenang #13305a (keputusan developer). */
+:root {
+  /* K213 (final di layar) */
+  --latar: #f3f5f9;
+  --kartu: #ffffff;
+  --garis: #e1e6ef;
+  --tinta: #0f2140;
+  --redup: #5d6b84;
+  --utama: #13305a;
+  --tautan: #2f55a4;
+  --emas: #b8923f;
+  --bahaya: #96362f;
+  --sorot: #e9eef8;
+  /* Aksen lama */
+  --blue: #2f7bf6;
+  --blue-fg: #1a56c4;
+  --teal: #14b8a6;
+  --violet: #8b5cf6;
+  --orange: #f59e0b;
+  --green: #16a34a;
+  --red: #ef4444;
+  --arsip: #d99b12;
+  /* Sidebar navy + emas (K210) */
+  --navy: #13305a;
+  --navy-2: #0a1b36;
+  --emas-terang: #d9b56a;
+  --emas-gelap: #a87f2e;
+  /* Status perkara (data-st lama) */
+  --st-masuk: #f59e0b;
+  --st-lidik: #2f7bf6;
+  --st-sidik: #8b5cf6;
+  --st-tersangka: #7c4a03;
+  --st-pemberkasan: #0b6b60;
+  --st-selesai: #16a34a;
+  /* Kaca (panel aplikasi lama) */
+  --glass: rgba(255, 255, 255, .82);
+  --edge: rgba(255, 255, 255, .72);
+  /* Bentuk + gerak */
+  --radius: 14px;
+  --radius-besar: 20px;
+  --jarak: 12px;
+  --durasi: .18s;
+  /* Skala tipografi lama */
+  --t-1: 11px;
+  --t-2: 12px;
+  --t-3: 13px;
+  --t-4: 14px;
+  --t-5: 17px;
+  --t-6: 24px;
+  --t-7: 32px;
+}
+
+/* Mode gelap (baru — tidak ada di aplikasi lama; turunan K213). */
+html[data-tema="gelap"] {
+  --latar: #0d1524;
+  --kartu: #16233c;
+  --garis: #2b3c5c;
+  --tinta: #e6ecf5;
+  --redup: #9aabc6;
+  --utama: #2f7bf6;
+  --tautan: #7ea6e8;
+  --emas: #d9b56a;
+  --bahaya: #e07a6e;
+  --sorot: #1d2f4d;
+  --glass: rgba(22, 34, 60, .78);
+  --edge: rgba(255, 255, 255, .14);
+}
+
+/* Angka memakai angka tabular (seperti lama); mono hanya untuk path/kode. */
+.angka-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+.mono {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+/* Aksen Georgia (logo, kata miring judul, avatar) — seperti lama. */
+.georgia {
+  font-family: Georgia, "Times New Roman", serif;
+}

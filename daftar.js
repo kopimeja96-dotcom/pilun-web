@@ -68,60 +68,99 @@
     } else kosong.classList.add('sembunyi');
   }
 
+  // S1-B: penanda "memperbarui…" + cap waktu data terakhir (di atas tabel daftar).
+  function penandaSegar(diperbarui) {
+    var p = document.createElement('p');
+    p.id = 'daftar-segar';
+    p.style.cssText = 'color:var(--redup);font-size:12px;margin:0 0 10px';
+    p.textContent = 'memperbarui… (data terakhir ' + String(diperbarui || '').slice(0, 19).replace('T', ' ') + ')';
+    var kartu = $('kartu-daftar');
+    kartu.insertBefore(p, kartu.querySelector('table'));
+    return p;
+  }
+  // S1-B: baris skeleton berkilau saat belum ada cache untuk ditampilkan.
+  function gambarKerangka() {
+    var isi = $('isi-daftar'); isi.innerHTML = '';
+    for (var i = 0; i < 3; i++) {
+      var tr = document.createElement('tr');
+      var td = document.createElement('td'); td.colSpan = 4;
+      var s = document.createElement('span'); s.className = 'skel'; s.style.width = '80%';
+      td.appendChild(s); tr.appendChild(td); isi.appendChild(tr);
+    }
+  }
+
   async function muat() {
-    var s = await pilun.saya();
-    if (!s.ok) { tampil(false); return; }
-    sayaSekarang = s.data;
-    $('sapa').textContent = s.data.id + (s.data.unit ? ' · ' + s.data.unit : '');
-    $('tombol-baru').classList.toggle('sembunyi', !s.data.boleh_buat);
-    $('tautan-personel').classList.toggle('sembunyi', (s.data.peran || []).indexOf('pengelola') === -1);
     var awal = paramDariUrl();
     pjTetap = awal.pj || '';
     if (awal.personel === undefined) awal.personel = ''; // default efektif: semua dalam cakupan
-    var r = await pilun.daftar(awal);
-    if (r.ok) {
-      var daftar = r.data.baris || [];
-      // Isi pemilih unit dari baris yang dimuat; pemilih personel dari aksi personel.
-      var unitSel = $('saring-unit');
-      var unitUrl = awal.unit || '';
-      daftar.forEach(function (b) { if (b.unit) isiOpsi(unitSel, b.unit); });
-      if (unitUrl) isiOpsi(unitSel, unitUrl);
-      unitSel.value = unitUrl;
-      var perSel = $('saring-personel');
-      var perUrl = awal.personel || '';
-      var opsiSaya = null;
-      isiOpsi(perSel, s.data.id, 'Perkara saya');
-      try {
-        var pr = await pilun.panggil('personel');
-        if (pr.ok && pr.data && pr.data.daftar) {
-          pr.data.daftar.forEach(function (x) { isiOpsi(perSel, x.id); });
-        }
-      } catch (e) { /* pemilih tetap berisi Semua + Perkara saya */ }
-      if (perUrl) isiOpsi(perSel, perUrl);
-      perSel.value = perUrl;
-      $('cari').value = awal.q || '';
-      $('saring-status').value = awal.status || '';
-      $('saring-berjalan').checked = awal.berjalan === '1';
-      $('saring-tanpa-penyidik').checked = awal.tanpa_penyidik === '1';
-      if (window.pilunCari) {
-        var kontrol = { cari: $('cari'), status: $('saring-status'), unit: unitSel,
-          personel: perSel, berjalan: $('saring-berjalan'),
-          tanpaPenyidik: $('saring-tanpa-penyidik'),
-          hitung: $('hasil-hitung'), chip: $('saringan-aktif') };
-        if (cariPasang) {
-          cariPasang.muatUlang(daftar);
-        } else {
-          cariPasang = pilunCari.pasang(kontrol, daftar, gambarDaftar, async function (s2) {
-            var p2 = {}; Object.keys(s2).forEach(function (k) { p2[k] = s2[k]; });
-            if (pjTetap) p2.pj = pjTetap;
-            perbaruiUrl(p2);
-            var rr = await pilun.daftar(p2);
-            return rr.ok ? (rr.data.baris || []) : [];
-          });
-        }
-      } else gambarDaftar(daftar);
+    // S1-B: tampilkan ringkasan cache dulu (bila ada), lalu segarkan lewat SATU
+    // panggilan muat_awal. Tanpa cache, tampilkan skeleton sambil menunggu.
+    var penanda = null;
+    var idCache = (window.pilunCacheDaftar && window.pilunCacheDaftar.penunjuk()) || '';
+    var cache = idCache ? window.pilunCacheDaftar.baca(idCache) : null;
+    if (cache && cache.baris) {
+      gambarDaftar(cache.baris);
       tampil(true);
-    } else tampilPesan(r.pesan);
+      penanda = penandaSegar(cache.diperbarui);
+    } else gambarKerangka();
+    var r = await pilun.muatAwal(awal);
+    if (!r.ok) {
+      if (penanda) penanda.remove();
+      // Sesi tak sah: cache baru saja dibersihkan transport — jangan tampilkan cache lama.
+      if (r.kode === 'perlu_login' || !cache) tampil(false);
+      else tampilPesan(r.pesan || 'Tidak bisa memperbarui daftar.');
+      return;
+    }
+    sayaSekarang = r.data.saya;
+    // Ganti akun: cache lama bukan milik akun ini.
+    if (window.pilunCacheDaftar && r.data.saya.id !== idCache) window.pilunCacheDaftar.hapusSemua();
+    $('sapa').textContent = r.data.saya.id + (r.data.saya.unit ? ' · ' + r.data.saya.unit : '');
+    var av = $('avatar-inisial');
+    if (av) av.textContent = String(r.data.saya.id || 'P').charAt(0).toUpperCase();
+    $('tombol-baru').classList.toggle('sembunyi', !r.data.saya.boleh_buat);
+    $('tautan-personel').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
+    var daftar = r.data.baris || [];
+    // Isi pemilih unit dari baris yang dimuat; pemilih personel dari aksi personel.
+    var unitSel = $('saring-unit');
+    var unitUrl = awal.unit || '';
+    daftar.forEach(function (b) { if (b.unit) isiOpsi(unitSel, b.unit); });
+    if (unitUrl) isiOpsi(unitSel, unitUrl);
+    unitSel.value = unitUrl;
+    var perSel = $('saring-personel');
+    var perUrl = awal.personel || '';
+    isiOpsi(perSel, r.data.saya.id, 'Perkara saya');
+    try {
+      var pr = await pilun.panggil('personel');
+      if (pr.ok && pr.data && pr.data.daftar) {
+        pr.data.daftar.forEach(function (x) { isiOpsi(perSel, x.id); });
+      }
+    } catch (e) { /* pemilih tetap berisi Semua + Perkara saya */ }
+    if (perUrl) isiOpsi(perSel, perUrl);
+    perSel.value = perUrl;
+    $('cari').value = awal.q || '';
+    $('saring-status').value = awal.status || '';
+    $('saring-berjalan').checked = awal.berjalan === '1';
+    $('saring-tanpa-penyidik').checked = awal.tanpa_penyidik === '1';
+    if (window.pilunCari) {
+      var kontrol = { cari: $('cari'), status: $('saring-status'), unit: unitSel,
+        personel: perSel, berjalan: $('saring-berjalan'),
+        tanpaPenyidik: $('saring-tanpa-penyidik'),
+        hitung: $('hasil-hitung'), chip: $('saringan-aktif') };
+      if (cariPasang) {
+        cariPasang.muatUlang(daftar);
+      } else {
+        cariPasang = pilunCari.pasang(kontrol, daftar, gambarDaftar, async function (s2) {
+          var p2 = {}; Object.keys(s2).forEach(function (k) { p2[k] = s2[k]; });
+          if (pjTetap) p2.pj = pjTetap;
+          perbaruiUrl(p2);
+          var rr = await pilun.daftar(p2);
+          return rr.ok ? (rr.data.baris || []) : [];
+        });
+      }
+    } else gambarDaftar(daftar);
+    if (window.pilunCacheDaftar) window.pilunCacheDaftar.simpan(r.data.saya.id, daftar);
+    if (penanda) penanda.remove();
+    tampil(true);
   }
 
 

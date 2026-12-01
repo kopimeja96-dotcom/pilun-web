@@ -1,0 +1,243 @@
+/* pilun-kerangka.css — S1: kerangka shell aplikasi lama (sumber/tampilan/kerangka.html).
+   Bilah sisi KACA navy + panel utama KACA. Adaptasi: rel ciut 68px mengembang
+   ke 248px (hover/fokus/klik logo); di HP bilah sisi jadi baris horizontal. */
+.shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 22px;
+  min-height: 100vh;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-besar);
+  box-shadow: 0 12px 34px rgba(6, 26, 38, .20);
+}
+
+/* Bilah sisi navy (K210): rel 68px, mengembang saat hover/fokus/dibuka. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 68px;
+  height: calc(100vh - 44px);
+  padding: 18px 10px;
+  position: sticky;
+  top: 22px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--navy), var(--navy-2));
+  color: #fff;
+  transition: width .32s ease;
+}
+.side:hover,.side.k210-buka,.side:focus-within{width:248px}
+.side .lbl,.side .logo small,.side .me .k212-ket{white-space:nowrap}
+.side:not(:hover):not(.k210-buka):not(:focus-within) .lbl,
+.side:not(:hover):not(.k210-buka):not(:focus-within) .logo small,
+.side:not(:hover):not(.k210-buka):not(:focus-within) .me .k212-ket,
+.side:not(:hover):not(.k210-buka):not(:focus-within) .me a {
+  display: none;
+}
+
+/* Logo: kubus SVG + PILUN Georgia (persis kerangka.html). */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 12px;
+}
+.logo .cube {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+}
+.logo .cube svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.logo .cube svg .g { stroke: var(--emas-terang); }
+.logo b {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: .24em;
+}
+.logo small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .75;
+}
+
+/* Menu: tautan 40px, huruf 12px, ikon 24px; aktif = latar putih, teks navy. */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.menu a,
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(255, 255, 255, .85);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background var(--durasi) ease, transform var(--durasi) ease;
+}
+.menu a:hover,
+.menu button:hover {
+  background: rgba(255, 255, 255, .12);
+  transform: translateX(2px);
+  text-decoration: none;
+}
+.menu a[aria-current="page"] {
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+}
+.menu .ic {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+.menu .ic svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Profil pemakai di bawah bilah sisi (K212). */
+.me {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 2px;
+  border-top: 1px solid rgba(255, 255, 255, .18);
+}
+.k212-bulat {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--emas-terang);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 15px;
+}
+.k212-ket {
+  font-size: 12px;
+  line-height: 1.35;
+  min-width: 0;
+}
+.k212-ket b {
+  display: block;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k212-ket a { color: var(--emas-terang); }
+.me.buruk { color: rgba(255, 255, 255, .75); font-size: 12px; }
+
+/* Panel utama kaca. */
+.main {
+  padding: 22px 26px;
+  overflow: auto;
+  min-width: 0;
+}
+.kepala-hal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.kepala-hal h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+.kepala-hal h1 em {
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: var(--tautan);
+}
+
+/* HP: bilah sisi jadi baris horizontal di atas; panel utama lega. */
+@media (max-width: 760px) {
+  .shell {
+    grid-template-columns: 1fr;
+    padding: 10px;
+    gap: 10px;
+  }
+  .side {
+    position: static;
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    border-radius: 18px;
+    padding: 10px;
+  }
+  .side:hover,
+  .side.k210-buka,
+  .side:focus-within {
+    width: auto;
+  }
+  /* Di HP rel ciut tidak berlaku: semua label selalu tampil. */
+  .side:not(:hover):not(.k210-buka):not(:focus-within) .lbl,
+  .side:not(:hover):not(.k210-buka):not(:focus-within) .me .k212-ket,
+  .side:not(:hover):not(.k210-buka):not(:focus-within) .me a {
+    display: block;
+  }
+  .side .logo small { display: none; }
+  .menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .menu a,
+  .menu button {
+    min-height: 38px;
+  }
+  .me {
+    margin: 0 0 0 auto;
+    border-top: 0;
+    padding: 4px;
+  }
+  .main { padding: 14px; }
+  .kepala-hal h1 { font-size: 24px; }
+}

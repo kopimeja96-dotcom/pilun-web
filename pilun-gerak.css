@@ -1,0 +1,112 @@
+/* pilun-gerak.css — S1: animasi aplikasi lama yang dipakai halaman daftar/kerangka.
+   Hanya keyframe yang terpakai; keyframe halaman khusus (K225–K234) tetap jadi
+   referensi di sumber/, di-porting saat fiturnya tiba. Durasi singkat, gerak
+   jelas-cepat (profil taste developer). Semua gerak mati saat reduced-motion. */
+
+/* Skeleton berkilau saat memuat (skel-kilau, 1.2s). */
+@keyframes skel-kilau {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skel {
+  display: block;
+  min-height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e8edf5 25%, #f7f9fc 50%, #e8edf5 75%);
+  background-size: 200% 100%;
+  animation: skel-kilau 1.2s linear infinite;
+}
+
+/* Menu turun (dropdown/lipatan, .16s). */
+@keyframes menu-turun {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+details.lipat[open] > .isi {
+  animation: menu-turun .16s ease;
+}
+
+/* Modal naik (dialog/panel, .24s). */
+@keyframes modal-naik {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.panel,
+dialog.modal {
+  animation: modal-naik .24s ease;
+}
+
+/* Kartu masuk bertahap (k210-naik: naik 18px, jeda .07s per anak). */
+@keyframes k210-naik {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.main .kartu {
+  animation: k210-naik .32s ease both;
+}
+.main .kartu:nth-child(2) { animation-delay: .07s; }
+.main .kartu:nth-child(3) { animation-delay: .14s; }
+.main .kartu:nth-child(4) { animation-delay: .21s; }
+
+/* Batang status melebar (k211-lebar). */
+@keyframes k211-lebar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.dash-isi {
+  transform-origin: left;
+  animation: k211-lebar .5s ease both;
+}
+
+/* Panel utama muncul (k213-muncul: fade, jeda bertahap .04s). */
+@keyframes k213-muncul {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.main > * {
+  animation: k213-muncul .3s ease both;
+}
+.main > *:nth-child(2) { animation-delay: .04s; }
+.main > *:nth-child(3) { animation-delay: .08s; }
+
+/* Pergantian isi tabel daftar (k218-ganti: fade + geser 4px). */
+@keyframes k218-ganti {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#isi-daftar tr {
+  animation: k218-ganti .18s ease;
+}
+
+/* Umpan balik hover (desktop) + tekan (HP): jelas tapi cepat. */
+.kartu,
+.tbl,
+button {
+  transition: transform var(--durasi) ease, box-shadow var(--durasi) ease, background-color var(--durasi) ease;
+}
+.kartu:hover {
+  transform: translateY(-2px);
+}
+button:active,
+.tbl:active,
+.menu a:active {
+  transform: scale(.97);
+}
+
+/* Hormati prefers-reduced-motion: semua gerak mati (pola §10 CSS lama). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .kartu:hover,
+  button:active,
+  .tbl:active,
+  .menu a:active {
+    transform: none;
+  }
+}
