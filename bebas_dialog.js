@@ -202,5 +202,42 @@
     document.body.appendChild(tirai);
   }
 
-  window.pilunBebasDialog = { buka: buka, tanyaHapus: tanyaHapus, tutup: function () { tutupDialog(); } };
+  // Konfirmasi pulih memakai dialog PILUN, bukan kotak bawaan peramban (pola tanyaHapus, Fitur 18B).
+  function tanyaPulih(opts) {
+    opts = opts || {};
+    var tirai = el('div', 'tirai'), p = el('div', 'panel');
+    p.setAttribute('role', 'dialog');
+    p.setAttribute('aria-label', 'Pulihkan dokumen bebas');
+    var kepala = el('div', 'panel-kepala');
+    tambah(kepala, el('h2', '', 'Pulihkan dokumen bebas?'));
+    var tutupBtn = el('button', 'tutup', '×');
+    tutupBtn.type = 'button'; tutupBtn.setAttribute('aria-label', 'Tutup');
+    tutupBtn.addEventListener('click', function () { tirai.parentNode.removeChild(tirai); });
+    kepala.appendChild(tutupBtn);
+    tambah(p, kepala, el('div', 'panel-isi',
+      'Folder dokumen bebas ini dipindahkan kembali ke dokumen bebas.'));
+    var kaki = el('div', 'panel-kaki');
+    tambah(kaki, el('div', 'panel-status kecil', ''));
+    var batal = el('button', 'tbl', 'Batal');
+    batal.type = 'button';
+    batal.addEventListener('click', function () { tirai.parentNode.removeChild(tirai); });
+    var ya = el('button', 'tbl utama', 'Pulihkan');
+    ya.type = 'button'; ya.setAttribute('data-ya-pulih', '');
+    ya.addEventListener('click', async function () {
+      var r = await api('bebas_pulih', { b: opts.b });
+      if (!r.ok) {
+        var s = p.querySelector('.panel-status');
+        if (s) { s.textContent = 'Gagal: ' + (r.pesan || r.kode); s.className = 'panel-status kecil bahaya'; }
+        return;
+      }
+      tirai.parentNode.removeChild(tirai);
+      if (typeof opts.saatSelesai === 'function') { try { opts.saatSelesai(true); } catch (e) {} }
+    });
+    tambah(kaki, batal, ya);
+    p.appendChild(kaki);
+    tirai.appendChild(p);
+    document.body.appendChild(tirai);
+  }
+
+  window.pilunBebasDialog = { buka: buka, tanyaHapus: tanyaHapus, tanyaPulih: tanyaPulih, tutup: function () { tutupDialog(); } };
 })();

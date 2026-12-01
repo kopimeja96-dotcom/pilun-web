@@ -167,6 +167,8 @@
     k.wadah.appendChild(tabelDaftar(baris.map(function (x) {
       return { id: '', ket: x.ket, sel: [['Pembuat', x.pembuat], ['Dibuat', x.dibuat], ['Dihapus', x.dihapus]] };
     }), ['Keterangan', 'Pembuat', 'Dibuat', 'Dihapus']));
+    // Tombol pulih per baris (Fitur 18B, web/bebas_pulih.js): hanya bila backend mengizinkan (pulih: true).
+    if (window.pilunBebasPulih) window.pilunBebasPulih.pasang(k.wadah, baris, muatTerhapus);
   }
 
   async function muatDetail() {
