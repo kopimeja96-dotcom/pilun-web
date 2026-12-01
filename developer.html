@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer - PILUN</title>
+<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="developer.css">
+</head>
+<body>
+<header class="kepala">
+  <a class="tbl polos" href="index.html" aria-label="Kembali ke daftar">&larr;</a>
+  <h1>Developer</h1>
+  <span class="saya" id="saya"></span>
+</header>
+<main class="wadah">
+  <div id="dev-pita" class="pita galat" hidden></div>
+  <div id="dev"></div>
+  <p id="dev-masuk" class="kosong" hidden>Anda belum masuk. <a href="index.html">Masuk lewat halaman daftar</a>.</p>
+</main>
+<script src="konfigurasi.js"></script>
+<script src="api.js"></script>
+<script src="developer.js"></script>
+<script src="developer_langganan.js"></script>
+<script src="developer_config.js"></script>
+<script>
+(function () {
+  async function mulai() {
+    var s = await pilun.saya();
+    if (!s.ok) {
+      document.getElementById('dev-masuk').hidden = false;
+      return;
+    }
+    var saya = s.data || {};
+    document.getElementById('saya').textContent = saya.id + (saya.unit ? ' · ' + saya.unit : '');
+    window.devPasang(document.getElementById('dev'), { saya: saya });
+  }
+  mulai();
+})();
+</script>
+</body>
+</html>

@@ -124,6 +124,7 @@
     $('tombol-baru').classList.toggle('sembunyi', !r.data.saya.boleh_buat);
     $('tautan-personel').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     $('tautan-tindak-pidana').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
+    $('tautan-developer').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     $('tautan-data-lama').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     $('tautan-sinkron').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     // Fitur 20 (I-6): submenu Penyelesaian Perkara — judul mengikuti ?selesai=1.

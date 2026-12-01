@@ -1,0 +1,27 @@
+/* web/developer.css - gaya halaman developer (Fitur 22).
+   Kelas K231/K211 dari tampilan/developer.html lama; didefinisikan di sini
+   memakai variabel gaya.css (ikut tema terang/gelap). Tanpa gaya ini
+   ubin diagnosa + kartu lingkungan tampil tanpa bingkai. */
+.kepala-hal { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+.k211-judul { margin: 0; font-size: 18px; }
+.sub { color: var(--redup); font-size: 13px; margin: 4px 0 0; }
+.k231-ubin { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.k231-u { background: var(--kartu); border: 1px solid var(--garis); border-radius: var(--radius); padding: 12px 14px; }
+.k231-nm { color: var(--redup); font-size: 13px; }
+.k231-nilai { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.k231-kc { color: var(--redup); font-size: 13px; margin-top: 2px; }
+.k231-kabar { background: var(--awas-latar); color: var(--awas); border: 1px solid var(--garis); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
+.k231-dua { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.k231-kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: var(--radius); padding: 14px; }
+.k231-kartu h2 { margin: 0 0 10px; font-size: 15px; }
+.k231-brs { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.k231-brs dt { color: var(--redup); font-size: 13px; }
+.k231-brs dd { margin: 0; }
+.k231-aksi { display: flex; gap: 8px; }
+#dev section { margin-bottom: 16px; }
+#dev section h2 { font-size: 16px; margin: 0 0 8px; }
+#dev form { display: grid; gap: 10px; max-width: 560px; }
+#dev form label { display: grid; gap: 4px; font-size: 14px; }
+#dev form label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; }
+#dev form input[type="text"], #dev form input[type="date"], #dev form select { width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid var(--garis); border-radius: 6px; background: var(--kartu); color: var(--teks); font: inherit; }
+#dev form button { justify-self: start; }
