@@ -61,7 +61,14 @@
     },
     keluar: function () { localStorage.removeItem('pilun_token'); },
     saya: function () { return kirim('saya'); },
-    daftar: function (personel) { return kirim('daftar', { personel: personel === undefined ? '' : personel }); },
+    // Fitur 14: param objek {personel, status, unit, pj, berjalan, tanpa_penyidik, q};
+    // string lama tetap berarti personel (kompatibel mundur).
+    daftar: function (param) {
+      if (typeof param === 'string' || param === undefined) {
+        return kirim('daftar', { personel: param === undefined ? '' : param });
+      }
+      return kirim('daftar', param || {});
+    },
     perkara: function (jalur) { return kirim('perkara', { jalur: jalur }); },
     simpan: function (jalur, isi, rev) { return kirim('simpan', { jalur: jalur, isi: isi, rev: rev }); },
     segarkan: function () { return kirim('segarkan'); },

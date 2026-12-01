@@ -199,6 +199,20 @@ details.lipat > .isi { padding: 14px; }
 .kronologi { list-style: none; margin: 8px 0 0; padding: 0; }
 .kronologi li { padding: 3px 0; }
 
+/* Pencarian & saringan daftar (Fitur 14) */
+.cari-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--jarak); }
+.cari-bar input[type=search] { flex: 1 1 220px; }
+.cari-bar select { flex: 0 1 160px; }
+.cari-centang { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; font-size: 13px; cursor: pointer; }
+.cari-centang input { width: 18px; height: 18px; accent-color: var(--utama); }
+#dash-cari { width: 100%; max-width: 320px; margin-bottom: 8px; }
+input[type=search]:focus, select:focus { outline: 2px solid var(--utama); outline-offset: 1px; }
+@media (max-width: 720px) {
+  .cari-bar { flex-direction: column; align-items: stretch; }
+  .cari-bar input[type=search], .cari-bar select { flex: 1 1 auto; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
 /* Dashboard (Fitur 09) */
 .dash-alat { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--jarak); }
 .dash-alat label { flex: 0 0 auto; }

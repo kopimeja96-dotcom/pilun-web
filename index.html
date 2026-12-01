@@ -22,6 +22,25 @@
   .pil{display:inline-block;padding:1px 8px;border-radius:999px;background:#eef2f9;color:var(--redup);font-size:11px}
   .galat{color:#9b1c1c;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:10px;padding:8px 10px;margin:8px 0}
   .sembunyi{display:none}
+  /* Fitur 14: bar saringan daftar (gaya ikut kartu yang ada; biru tenang) */
+  .cari-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .cari-bar input[type=search]{flex:1 1 220px;min-height:40px;padding:8px 10px;border:1px solid var(--garis);border-radius:12px;font:inherit}
+  .cari-bar select{flex:0 1 150px;min-height:40px;padding:8px;border:1px solid var(--garis);border-radius:12px;font:inherit;background:#fff}
+  .cari-bar input:focus,.cari-bar select:focus{outline:2px solid var(--tautan);outline-offset:1px}
+  .cari-centang{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:13px;color:var(--tinta);cursor:pointer}
+  .cari-centang input{width:18px;height:18px;accent-color:var(--utama)}
+  #tombol-hapus-saringan{background:#eef2f9;color:var(--utama);height:40px}
+  #saringan-aktif{color:var(--redup);font-size:12px;margin:0 0 10px}
+  #hasil-hitung{color:var(--redup);font-size:12px;margin:10px 0 0}
+  @media (max-width:640px){
+    .cari-bar{flex-direction:column;align-items:stretch}
+    .cari-bar input[type=search],.cari-bar select{flex:1 1 auto;width:100%}
+    #kartu-daftar table,#kartu-daftar tbody,#kartu-daftar tr,#kartu-daftar td{display:block;width:100%}
+    #kartu-daftar thead{display:none}
+    #kartu-daftar tbody tr{border:1px solid var(--garis);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+    #kartu-daftar td{border-bottom:0;padding:2px 0}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -43,10 +62,32 @@
       <button id="tombol-baru" class="sembunyi" style="margin-left:auto">+ Perkara baru</button>
       <button id="tombol-segarkan" style="background:#eef2f9;color:var(--utama)">Segarkan</button>
     </div>
+    <div class="cari-bar">
+      <input id="cari" type="search" placeholder="Cari nomor laporan, status, unit, penyidik, pelapor, terlapor, tindak pidana, tanggal" aria-label="Cari perkara">
+      <select id="saring-status" aria-label="Saring status">
+        <option value="">Semua status</option>
+        <option value="masuk">Belum disposisi</option>
+        <option value="lidik">Lidik</option>
+        <option value="sidik">Sidik</option>
+        <option value="tersangka">Tersangka</option>
+        <option value="pemberkasan">Pemberkasan</option>
+        <option value="tahap2">Tahap II</option>
+        <option value="henti_lidik">Henti Lidik</option>
+        <option value="sp3">SP3</option>
+        <option value="rj">Restorative Justice</option>
+      </select>
+      <select id="saring-unit" aria-label="Saring unit"><option value="">Semua unit</option></select>
+      <select id="saring-personel" aria-label="Saring personel"><option value="">Semua perkara</option></select>
+      <label class="cari-centang"><input id="saring-berjalan" type="checkbox"> Masih berjalan</label>
+      <label class="cari-centang"><input id="saring-tanpa-penyidik" type="checkbox"> Tanpa penyidik</label>
+      <button id="tombol-hapus-saringan" type="button">Hapus saringan</button>
+    </div>
+    <div id="saringan-aktif" hidden></div>
     <table>
       <thead><tr><th>Perkara</th><th>Status</th><th>Penyidik</th><th>Tgl LP</th></tr></thead>
       <tbody id="isi-daftar"></tbody>
     </table>
+    <p id="hasil-hitung"></p>
     <p id="kosong" class="sembunyi" style="color:var(--redup)">Belum ada perkara untuk Anda.</p>
   </div>
 
@@ -58,84 +99,8 @@
 <script src="konfigurasi.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="api.js"></script>
+<script src="cari.js"></script>
 <script src="baru.js"></script>
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  function tampilPesan(t) { var e = $('galat'); if (!t) { e.classList.add('sembunyi'); return; } e.textContent = t; e.classList.remove('sembunyi'); }
-  function tampil(t) { $('kartu-masuk').classList.toggle('sembunyi', !!t); $('kartu-daftar').classList.toggle('sembunyi', !t); $('tautan-keluar').classList.toggle('sembunyi', !t); $('tautan-dashboard').classList.toggle('sembunyi', !t); $('tautan-arsip').classList.toggle('sembunyi', !t); $('tautan-langganan').classList.toggle('sembunyi', !t); }
-
-  function baris(r) {
-    var tr = document.createElement('tr');
-    var td1 = document.createElement('td');
-    // tautan langsung ke halaman detail, supaya bisa dibuka di tab baru / dibagikan
-    var a = document.createElement('a');
-    a.href = 'detail.html?p=' + encodeURIComponent(r.path || '');
-    a.textContent = r.label || '(tanpa label)';
-    td1.appendChild(a);
-    var kecil = document.createElement('div');
-    kecil.style.cssText = 'color:var(--redup);font-size:12px';
-    kecil.textContent = r.pasal || '';
-    td1.appendChild(kecil);
-    tr.appendChild(td1);
-    ['status', 'penyidik_utama', 'tgl_lp'].forEach(function (k) {
-      var td = document.createElement('td'); td.textContent = r[k] || '-'; tr.appendChild(td);
-    });
-    return tr;
-  }
-
-  var sayaSekarang = null;
-
-  async function muat() {
-    var s = await pilun.saya();
-    if (!s.ok) { tampil(false); return; }
-    sayaSekarang = s.data;
-    $('sapa').textContent = s.data.id + (s.data.unit ? ' · ' + s.data.unit : '');
-    $('tombol-baru').classList.toggle('sembunyi', !s.data.boleh_buat);
-    $('tautan-personel').classList.toggle('sembunyi', (s.data.peran || []).indexOf('pengelola') === -1);
-    var r = await pilun.daftar();
-    if (r.ok) {
-      var isi = $('isi-daftar'); isi.innerHTML = '';
-      r.data.baris.forEach(function (b) { isi.appendChild(baris(b)); });
-      $('kosong').classList.toggle('sembunyi', r.data.baris.length > 0);
-      tampil(true);
-    } else tampilPesan(r.pesan);
-  }
-
-
-  $('tombol-segarkan').onclick = async function () {
-    this.disabled = true;
-    var r = await pilun.segarkan();
-    this.disabled = false;
-    if (r.ok) muat(); else tampilPesan(r.pesan);
-  };
-  $('tombol-baru').onclick = function () {
-    $('kartu-baru').classList.remove('sembunyi');
-    if (window.baruPasang) window.baruPasang($('baru'), { saya: sayaSekarang || {} });
-    try { $('kartu-baru').scrollIntoView(); } catch (e) { /* jsdom: bukan browser sungguhan */ }
-  };
-  $('tautan-keluar').onclick = function (e) { e.preventDefault(); pilun.keluar(); location.reload(); };
-
-  function siapGoogle() {
-    if (!window.google || !google.accounts || !window.PILUN_KONFIG.CLIENT_ID || PILUN_KONFIG.CLIENT_ID.indexOf('XXXXX') === 0) return false;
-    google.accounts.id.initialize({
-      client_id: PILUN_KONFIG.CLIENT_ID,
-      callback: async function (res) {
-        tampilPesan('');
-        var r = await pilun.login(res.credential);
-        if (r.ok) muat(); else tampilPesan(r.pesan);
-      }
-    });
-    google.accounts.id.renderButton($('tombol-google'), { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'id' });
-    return true;
-  }
-
-  var coba = 0;
-  var timer = setInterval(function () {
-    if (siapGoogle()) { clearInterval(timer); muat(); }
-    else if (++coba > 40) { clearInterval(timer); muat(); }
-  }, 250);
-})();
-</script>
+<script src="daftar.js"></script>
 </body>
 </html>

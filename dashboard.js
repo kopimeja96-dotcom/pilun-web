@@ -36,7 +36,10 @@
 
   function barisStatus(s, total) {
     var r = el('div', 'dash-baris-status');
-    r.appendChild(el('span', 'dash-bnama', labelStatus(s.status)));
+    // Fitur 14 (D8): baris status menaut ke daftar tersaring.
+    var nama = el('a', 'dash-bnama', labelStatus(s.status));
+    nama.href = 'index.html?status=' + encodeURIComponent(s.status);
+    r.appendChild(nama);
     var rel = el('span', 'dash-rel');
     var isi = el('span', 'dash-isi');
     isi.style.width = persen(s.jumlah, total) + '%';
@@ -47,7 +50,8 @@
     return r;
   }
 
-  function tabel(judul, kepala, barisData) {
+  // tautanKolom0 (opsional): function(nilaiSel) -> href untuk sel pertama.
+  function tabel(judul, kepala, barisData, tautanKolom0) {
     var k = el('section', 'kartu');
     k.appendChild(el('h2', null, judul));
     if (!barisData.length) { k.appendChild(el('p', 'kosong', 'Belum ada data.')); return k; }
@@ -60,8 +64,13 @@
     barisData.forEach(function (b) {
       var r2 = el('tr');
       b.forEach(function (sel, i) {
-        var td = el('td', i === 0 ? 'pokok' : null, sel);
+        var td = el('td', i === 0 ? 'pokok' : null);
         td.setAttribute('data-label', kepala[i]);
+        if (i === 0 && tautanKolom0) {
+          var a = el('a', null, sel);
+          a.href = tautanKolom0(sel);
+          td.appendChild(a);
+        } else td.textContent = sel;
         r2.appendChild(td);
       });
       tb.appendChild(r2);
@@ -111,7 +120,8 @@
 
     var dua = el('div', 'dash-dua');
     dua.appendChild(tabel('Perkara per unit', ['Unit', 'Total', 'Aktif'],
-      (data.per_unit || []).map(function (u) { return [u.unit, String(u.total), String(u.aktif)]; })));
+      (data.per_unit || []).map(function (u) { return [u.unit, String(u.total), String(u.aktif)]; }),
+      function (unit) { return 'index.html?unit=' + encodeURIComponent(unit); }));
     dua.appendChild(tabel('Perkara per penyidik', ['Penyidik', 'Total', 'Aktif'],
       (data.per_penyidik || []).map(function (p) { return [p.id, String(p.total), String(p.aktif)]; })));
     wadah.appendChild(dua);
@@ -133,6 +143,13 @@
     if (!tertua.length) {
       kTertua.appendChild(el('p', 'kosong', 'Tidak ada perkara aktif yang perlu perhatian.'));
     } else {
+      // Fitur 14 (D8): kotak cari menyaring daftar perhatian di sisi klien
+      // (hanya 10 baris tertua yang diterima backend — bukan pencarian penuh).
+      var cariT = el('input');
+      cariT.id = 'dash-cari'; cariT.type = 'search';
+      cariT.placeholder = 'Cari di daftar ini';
+      cariT.setAttribute('aria-label', 'Cari perkara yang perlu perhatian');
+      kTertua.appendChild(cariT);
       var ul = el('ul', 'dash-tertua');
       tertua.forEach(function (r) {
         var li = el('li');
@@ -148,6 +165,25 @@
         ul.appendChild(li);
       });
       kTertua.appendChild(ul);
+      var timerCari = null;
+      cariT.addEventListener('input', function () {
+        if (timerCari) clearTimeout(timerCari);
+        timerCari = setTimeout(function () {
+          var q = cariT.value || '';
+          var tampak = {};
+          if (window.pilunCari) {
+            window.pilunCari.saring(tertua, { q: q }).forEach(function (r) { tampak[r.path] = true; });
+          } else {
+            var kata = q.toLowerCase().split(/\s+/).filter(function (w) { return w; });
+            tertua.forEach(function (r) {
+              var teks = [r.label, r.status, r.penyidik_utama, r.tgl_lp].join(' ').toLowerCase();
+              if (kata.every(function (w) { return teks.indexOf(w) !== -1; })) tampak[r.path] = true;
+            });
+          }
+          var items = ul.querySelectorAll('li');
+          for (var i = 0; i < items.length; i++) items[i].hidden = !tampak[tertua[i].path];
+        }, 150);
+      });
     }
     wadah.appendChild(kTertua);
 
