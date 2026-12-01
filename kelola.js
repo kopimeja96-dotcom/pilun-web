@@ -17,9 +17,7 @@
 
   // semua panggilan server lewat satu pintu; panggil() ditambahkan ke api.js sesudah file ini
   function api(aksi, param) {
-    if (!window.pilun || typeof window.pilun.panggil !== 'function') {
-      return Promise.resolve({ ok: false, kode: 'api_lama', pesan: 'api.js belum punya panggil()' });
-    }
+    if (!window.pilun || typeof window.pilun.panggil !== 'function') return Promise.resolve({ ok: false, kode: 'api_lama', pesan: 'api.js belum punya panggil()' });
     try {
       return Promise.resolve(window.pilun.panggil(aksi, param || {}));
     } catch (e) {
@@ -226,6 +224,7 @@
         status('Masih dikerjakan ' + pegang.oleh + ' (' + pegang.komputer + ') untuk ' + pegang.untuk +
           ', sisa ' + pegang.sisa_menit + ' menit. Panel dibuka hanya-baca.', 'awas');
         bacaSaja();
+        if (window.pilunPanelPaksaBuka) window.pilunPanelPaksaBuka.tawarkan(k.panel, { jalur: k.jalur, isi: k.isi, label: k.label, rev: k.rev, kunci: pegang, boleh_kelola: keadaan.boleh_kelola }, function () { tutup(false); buka(keadaan); });
         return;
       }
       status('Tidak bisa mengambil kunci: ' + (r.pesan || r.kode), 'bahaya');
