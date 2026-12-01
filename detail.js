@@ -134,6 +134,13 @@
     pasangDokumen();
     render(keadaan.isi);
     $('aksi').hidden = false;
+    // Fitur 17B (#22): simpan info kunci + pasang kotak info/tombol
+    // paksa-buka (modul detail_paksa.js); data lama tidak punya kunci.
+    keadaan.kunci = (d.kunci && typeof d.kunci === 'object') ? d.kunci : null;
+    keadaan.kunci_saya = !!d.kunci_saya;
+    if (window.pilunDetailPaksa && typeof window.pilunDetailPaksa.pasang === 'function') {
+      window.pilunDetailPaksa.pasang(keadaan, muat);
+    }
     // tombol Edit muncul setelah kelola.js (#3c) terpasang; dimatikan bila
     // tidak berhak kerja, setia detail.html lama (tombol disabled + title alasan)
     $('tblEdit').hidden = !(window.pilunKelola && typeof window.pilunKelola.buka === 'function');
