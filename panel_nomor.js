@@ -4,7 +4,7 @@
    (sebar ke semua .docx perkara, aksi nomor_catat).
    Susunan mengikuti web/panel_arsip.js; gaya mengikuti web/gaya.css. */
 (function () {
-  var k = { mode: 'isi', jalur: '', docx: '', kunci: [], key: '', panel: null, selesai: null, sedang: false };
+  var k = { mode: 'isi', jalur: '', docx: '', id: '', kunci: [], key: '', panel: null, selesai: null, sedang: false };
 
   function el(tag, kelas, teks) {
     var e = document.createElement(tag);
@@ -133,7 +133,7 @@
     var key = kunciTerpilih();
     k.sedang = true; status('Menyimpan…');
     var param = { p: k.jalur, key: key, nilai: nilai };
-    if (k.mode === 'isi') param.docx = k.docx;
+    if (k.mode === 'isi') { param.docx = k.docx; if (k.id) param.id = k.id; }
     var r = await api(k.mode === 'catat' ? 'nomor_catat' : 'nomor_isi', param);
     k.sedang = false;
     if (!r.ok) {
@@ -154,7 +154,7 @@
     var tirai = k.panel; k.panel = null;
     if (tirai && tirai.parentNode) tirai.parentNode.removeChild(tirai);
     var selesai = k.selesai;
-    k.jalur = ''; k.docx = ''; k.kunci = []; k.key = ''; k.selesai = null; k.sedang = false;
+    k.jalur = ''; k.docx = ''; k.id = ''; k.kunci = []; k.key = ''; k.selesai = null; k.sedang = false;
     if (typeof selesai === 'function') { try { selesai(sudah); } catch (e) {} }
   }
 
@@ -163,7 +163,7 @@
     if (!keadaan.jalur) return;
     if (k.panel) tutup(false);
     k.mode = keadaan.mode === 'catat' ? 'catat' : 'isi';
-    k.jalur = keadaan.jalur; k.docx = keadaan.docx || '';
+    k.jalur = keadaan.jalur; k.docx = keadaan.docx || ''; k.id = keadaan.id || '';
     k.kunci = Array.isArray(keadaan.kunci) ? keadaan.kunci : [];
     k.selesai = selesai || keadaan.saatSelesai || null; k.sedang = false;
     k.panel = bikinPanel();
@@ -179,7 +179,7 @@
     var b = el('button', 'tbl kecil', 'Isi nomor');
     b.type = 'button';
     b.addEventListener('click', function () {
-      buka({ mode: 'isi', jalur: jalur, docx: baris.file, namaDok: baris.nama, kunci: baris.kunci || [] }, saatSelesai);
+      buka({ mode: 'isi', jalur: jalur, docx: baris.file, id: baris.id || '', namaDok: baris.nama, kunci: baris.kunci || [] }, saatSelesai);
     });
     return b;
   }
