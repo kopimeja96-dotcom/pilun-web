@@ -67,6 +67,10 @@
     segarkan: function () { return kirim('segarkan'); },
     baru: function (isi) { return kirim('perkara_baru', isi); },
     dashboard: function (unit) { return kirim('dashboard', { unit: unit || '' }); },
+    personelDaftar: function () { return kirim('personel_daftar'); },
+    personelTambah: function (isi) { return kirim('personel_tambah', isi); },
+    personelData: function (isi) { return kirim('personel_data', isi); },
+    personelStatus: function (id, aktif) { return kirim('personel_status', { id: id, aktif: aktif }); },
     // pintu umum untuk panel kelola (kelola.js): panggil('kunci_ambil', {...})
     panggil: function (aksi, isi) { return kirim(aksi, isi); },
     setMode: function (m) { MODE = m; }
