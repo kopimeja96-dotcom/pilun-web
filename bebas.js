@@ -215,6 +215,7 @@
         a.href = b.url;
         a.target = '_blank'; a.rel = 'noopener';
         bar.appendChild(a);
+        if (window.pilunBebasBuka) window.pilunBebasBuka.pasangBaris(bar, k.b, b);
         kartu.appendChild(bar);
       });
     } else {
