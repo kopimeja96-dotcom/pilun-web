@@ -121,6 +121,7 @@
     if (av) av.textContent = String(r.data.saya.id || 'P').charAt(0).toUpperCase();
     $('tombol-baru').classList.toggle('sembunyi', !r.data.saya.boleh_buat);
     $('tautan-personel').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
+    $('tautan-tindak-pidana').classList.toggle('sembunyi', (r.data.saya.peran || []).indexOf('pengelola') === -1);
     var daftar = r.data.baris || [];
     // Isi pemilih unit dari baris yang dimuat; pemilih personel dari aksi personel.
     var unitSel = $('saring-unit');

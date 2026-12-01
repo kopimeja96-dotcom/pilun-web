@@ -104,15 +104,26 @@
     wadah.appendChild(judul); wadah.appendChild(sub);
     wadah.appendChild(galat); wadah.appendChild(sukses); wadah.appendChild(form);
 
-    var petaPidana = {};
+    var daftarTp = []; // [{pidana, pasal, uraian}] dari aksi tindak_pidana (D2 Fitur 19, K145 lama)
+    var petaTp = {}; // pasal -> {pidana, uraian}, untuk isi uraian otomatis
+    function isiUraian() {
+      // K145 lama: pasal terpilih mengisi uraian otomatis.
+      var u = petaTp[pasal.value];
+      if (u) uraian.value = u.uraian || '';
+    }
     function isiPasal() {
       var j = jenisPidana.value;
       var daftar = [];
-      if (j && j !== '__lain__' && petaPidana[j]) daftar.push([petaPidana[j], petaPidana[j]]);
+      if (j && j !== '__lain__') {
+        daftarTp.forEach(function (x) {
+          if (x.pidana === j && x.pasal) daftar.push([x.pasal, x.pasal]);
+        });
+      }
       daftar.push(['__lain__', '(lain, tulis sendiri)']);
       pilihan(pasal, daftar, daftar[0][0]);
       pasalLain.style.display = pasal.value === '__lain__' ? '' : 'none';
       jenisLain.style.display = j === '__lain__' ? '' : 'none';
+      isiUraian();
     }
     function isiJenis() {
       var spm = jenis.value === 'SPM';
@@ -123,7 +134,7 @@
     }
     jenis.addEventListener('change', isiJenis);
     jenisPidana.addEventListener('change', isiPasal);
-    pasal.addEventListener('change', function () { pasalLain.style.display = pasal.value === '__lain__' ? '' : 'none'; });
+    pasal.addEventListener('change', function () { pasalLain.style.display = pasal.value === '__lain__' ? '' : 'none'; isiUraian(); });
 
     function tampilGalat(t) {
       if (!t) { galat.classList.add('sembunyi'); return; }
@@ -164,9 +175,12 @@
     var ambil = window.pilun.panggil ? window.pilun.panggil.bind(window.pilun) : null;
     if (ambil) {
       ambil('tindak_pidana').then(function (r) {
-        if (r.ok && r.data.daftar) {
-          petaPidana = r.data.daftar;
-          var daftar = Object.keys(petaPidana).map(function (k) { return [k, k]; });
+        if (r.ok && r.data && Array.isArray(r.data.daftar)) {
+          daftarTp = r.data.daftar;
+          petaTp = r.data.peta || {};
+          var nama = [];
+          daftarTp.forEach(function (x) { if (x.pidana && nama.indexOf(x.pidana) === -1) nama.push(x.pidana); });
+          var daftar = nama.map(function (k) { return [k, k]; });
           daftar.push(['__lain__', '(lain, tulis sendiri)']);
           pilihan(jenisPidana, daftar, daftar[0] ? daftar[0][0] : '__lain__');
           isiPasal();
