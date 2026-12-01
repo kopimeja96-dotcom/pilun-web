@@ -51,6 +51,14 @@
       // S1-B: sesi tak sah -> ringkasan daftar tersimpan tidak boleh bertahan.
       if (window.pilunCacheDaftar) window.pilunCacheDaftar.hapusSemua();
     }
+    if (!hasil.ok && hasil.kode === 'langganan_tidak_aktif') {
+      // BUGFIX-08: padanan redirect("/langganan") lama. Token tidak dihapus
+      // (sesi masih sah, hanya langganan yang tidak aktif); di halaman
+      // langganan sendiri tidak pindah (cegah putaran).
+      if (!/langganan\.html$/.test(window.location.pathname || '')) {
+        window.location.href = 'langganan.html';
+      }
+    }
     return hasil;
   }
 
