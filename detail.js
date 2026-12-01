@@ -5,7 +5,7 @@
     'jk', 'pn', 'ba', 'sp', 'tsk', 'spdp', 'sp2hp',
     'stp', 'spgl'];
   var jalur = new URLSearchParams(location.search).get('p') || '';
-  var keadaan = { jalur: jalur, isi: null, rev: '', boleh_kelola: false, boleh_tunjuk: false, boleh_hapus: false };
+  var keadaan = { jalur: jalur, isi: null, rev: '', boleh_kelola: false, boleh_tunjuk: false, boleh_hapus: false, boleh_kerja: true, alasan_kerja: '' };
 
   function $(id) { return document.getElementById(id); }
   function el(tag, kelas, teks) {
@@ -121,19 +121,33 @@
     keadaan.boleh_kelola = !!d.boleh_kelola;
     keadaan.boleh_tunjuk = !!d.boleh_tunjuk;
     keadaan.boleh_hapus = !!d.boleh_hapus;
+    // P1 (PEMBALIKAN-P1): boleh_kerja dari backend; bila balasan lama tanpa
+    // field itu, jatuh ke aturan lama (izin === 'edit').
+    bolehKerja = d.boleh_kerja === undefined ? null : !!d.boleh_kerja;
+    keadaan.boleh_kerja = bolehKerja === null ? (d.izin === 'edit') : bolehKerja;
+    keadaan.alasan_kerja = d.alasan_kerja || '';
     keadaan.label = ambil(keadaan.isi, 'nomor.lp') || '';
     izin = d.izin === 'edit' ? 'edit' : 'baca';
+    // Spanduk "Hanya melihat" setia detail.html lama (K129): hanya bila tidak
+    // berhak kerja dan ada alasan; bila berhak, pita tetap tersembunyi.
+    if (!keadaan.boleh_kerja && keadaan.alasan_kerja) galat('Hanya melihat: ' + keadaan.alasan_kerja);
     pasangDokumen();
     render(keadaan.isi);
     $('aksi').hidden = false;
-    // tombol Edit muncul setelah kelola.js (#3c) terpasang
+    // tombol Edit muncul setelah kelola.js (#3c) terpasang; dimatikan bila
+    // tidak berhak kerja, setia detail.html lama (tombol disabled + title alasan)
     $('tblEdit').hidden = !(window.pilunKelola && typeof window.pilunKelola.buka === 'function');
+    $('tblEdit').disabled = !keadaan.boleh_kerja;
+    $('tblEdit').title = keadaan.boleh_kerja ? '' : keadaan.alasan_kerja;
     // tombol Kelola perkara (Fitur 05): hanya bila modul panel ada dan berhak mengelola/menunjuk
     $('tblKelola').hidden = !(window.pilunPanelKelola && typeof window.pilunPanelKelola.buka === 'function' &&
       (keadaan.boleh_kelola || keadaan.boleh_tunjuk));
-    // tombol Arsipkan perkara (Fitur 11): hanya bila modul panel ada dan berhak mengarsipkan
+    $('tblKelola').disabled = !keadaan.boleh_kerja;
+    $('tblKelola').title = keadaan.boleh_kerja ? '' : keadaan.alasan_kerja;
+    // tombol Arsipkan perkara (Fitur 11): hanya bila modul panel ada dan berhak mengarsipkan;
+    // hapus hanya bila boleh_hapus dan berhak kerja (detail.html lama: boleh_hapus and not nonaktif)
     $('tblArsip').hidden = !(window.pilunPanelArsip && typeof window.pilunPanelArsip.buka === 'function' &&
-      keadaan.boleh_hapus);
+      keadaan.boleh_hapus && keadaan.boleh_kerja);
   }
 
 
@@ -174,13 +188,16 @@
   }
 
   // panel Buat dokumen (dokumen.js) - hanya bila modulnya ada
+  // P1: bolehEdit memakai boleh_kerja bila backend mengirimnya, bila tidak
+  // jatuh ke aturan lama (izin === 'edit').
   var izin = null;
+  var bolehKerja = null;
   function pasangDokumen() {
     var wadah = document.getElementById('dokumen');
     if (!wadah || typeof window.dokPasang !== 'function') return;
     window.dokPasang(wadah, {
       jalur: jalur,
-      bolehEdit: izin === null ? true : izin === 'edit',
+      bolehEdit: bolehKerja === null ? (izin === null ? true : izin === 'edit') : bolehKerja,
       saatRev: function (r) { keadaan.rev = r; }
     });
   }
